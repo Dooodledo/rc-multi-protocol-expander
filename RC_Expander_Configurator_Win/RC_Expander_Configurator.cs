@@ -1,4 +1,4 @@
-﻿// RC Expander Configurator v3.6 (enthaelt Firmware v3.3)
+﻿// RC Expander Configurator v3.7 (enthaelt Firmware v3.3)
 // Laeuft mit .NET Framework 4.x und dem in Windows enthaltenen C#-Compiler (C# 5).
 using System;
 using System.Collections.Generic;
@@ -1177,6 +1177,7 @@ namespace RCExpanderConfigurator
             AutoScaleMode = AutoScaleMode.Dpi;
             L.Load();
             L.Bind(this, "RC Expander Konfigurator");
+            LoadIcon();
             Font = new Font("Segoe UI", 9.5f);
             BackColor = Theme.Back;
             ForeColor = Theme.Text;
@@ -1201,6 +1202,17 @@ namespace RCExpanderConfigurator
             link.FirmwareMissing += OnFirmwareMissing;
             portTimer.Interval = 1000;
             portTimer.Tick += delegate { RefreshPortList(); };
+        }
+
+        // Symbol fuer Fenster und Taskleiste; ohne Symbol laeuft die App trotzdem
+        void LoadIcon()
+        {
+            try
+            {
+                using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("app.ico"))
+                    if (s != null) Icon = new Icon(s);
+            }
+            catch (Exception) { }
         }
 
         protected override void OnLoad(EventArgs e)

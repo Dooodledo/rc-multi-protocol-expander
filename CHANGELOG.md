@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.7 (app), firmware 3.3
+
+- New logo, also used as the icon of the app file, window and taskbar
+- No functional changes, firmware unchanged
+
 ## 3.6 (app), firmware 3.3
 
 - Servo travel (Spektrum) and Futaba S.BUS are set in the app, no code changes needed

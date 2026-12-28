@@ -26,6 +26,14 @@ if not exist "%FIRMWARE%" (
     exit /b 1
 )
 
+if not exist "app.ico" (
+    echo [FEHLER] "app.ico" fehlt in diesem Ordner.
+    echo Bitte die ZIP-Datei vollstaendig entpacken.
+    echo.
+    pause
+    exit /b 1
+)
+
 set "CSC64=%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 set "CSC32=%SystemRoot%\Microsoft.NET\Framework\v4.0.30319\csc.exe"
 
@@ -49,7 +57,7 @@ if exist "RC_Expander_Configurator.exe" (
 )
 
 echo Verwende Compiler: %CSC%
-"%CSC%" /nologo /codepage:65001 /target:winexe /optimize+ /resource:"%FIRMWARE%",firmware.hex /out:"RC_Expander_Configurator.exe" /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "RC_Expander_Configurator.cs" > "build_log.txt" 2>&1
+"%CSC%" /nologo /codepage:65001 /target:winexe /optimize+ /win32icon:app.ico /resource:app.ico,app.ico /resource:"%FIRMWARE%",firmware.hex /out:"RC_Expander_Configurator.exe" /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll "RC_Expander_Configurator.cs" > "build_log.txt" 2>&1
 
 if not exist "RC_Expander_Configurator.exe" (
     echo.

@@ -37,6 +37,8 @@ jobs:
         run: |
           $csc = "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
           & $csc /nologo /codepage:65001 /target:winexe /optimize+ `
+            "/win32icon:RC_Expander_Configurator_Win\app.ico" `
+            "/resource:RC_Expander_Configurator_Win\app.ico,app.ico" `
             "/resource:dist\Multi_RC_Expander_v3.3.hex,firmware.hex" `
             "/out:dist\RC_Expander_Configurator.exe" `
             /reference:System.dll /reference:System.Core.dll `

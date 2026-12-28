@@ -1,3 +1,5 @@
+<img src="docs/images/logo.png" alt="RC Expander Logo" width="112">
+
 # RC Multi-Protokoll-Expander
 
 [English](README.md) · [Fehlersuche](TROUBLESHOOTING.de.md)

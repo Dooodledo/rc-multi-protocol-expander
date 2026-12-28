@@ -10,6 +10,6 @@ Bug reports are welcome. Please include board, receiver, protocol, firmware vers
 
 ## Making a release
 
-On GitHub, choose **Releases → Draft a new release**, create a tag that starts with `v`, for example `v3.6`, and publish. GitHub Actions then builds firmware and app and attaches `RC_Expander_Configurator.exe` and the build guide after a few minutes.
+On GitHub, choose **Releases → Draft a new release**, create a tag that starts with `v`, for example `v3.7`, and publish. GitHub Actions then builds firmware and app and attaches `RC_Expander_Configurator.exe` and the build guide after a few minutes.
 
 If you push the tag with git instead, the workflow creates a **draft** release for you to test and publish.
