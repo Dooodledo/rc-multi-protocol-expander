@@ -2,6 +2,8 @@
 
 [Deutsch](README.de.md)
 
+> **Made with AI.** Firmware, Windows app and documentation were largely written by AI (mainly Claude by Anthropic). I built the hardware and tested it with my own setup. Expect mistakes and check everything yourself before you rely on it.
+
 Turns the serial bus of an RC receiver into 1 to 12 servo PWM outputs, using an Arduino Pro Micro. Output pins, channels and failsafe are set with a Windows app and stored on the board.
 
 ![Windows app showing live signals](docs/images/app-en.png)
@@ -19,7 +21,7 @@ Turns the serial bus of an RC receiver into 1 to 12 servo PWM outputs, using an 
 
 ## Safety
 
-> **Status: experimental.** Firmware and app were tested in simulation. Test everything on the ground, without a propeller, before you fly.
+> **Status: experimental.** Firmware installation and basic operation were tested on real hardware with a Spektrum receiver (SRXL2). SUMD, Multiplex SRXL, Jeti EX Bus and S.BUS were only tested in simulation. Test everything on the ground, without a propeller, before you fly.
 
 - **Keep the motor controller on the receiver, not on the expander.** "Hold" keeps the last throttle, and 1500 µs is half throttle on most ESCs.
 - **Disconnect the red + wire** between receiver/BEC and Pro Micro while USB is connected.
@@ -38,8 +40,8 @@ The other standard protocols only need signal to RX1 and a common ground. Parts 
 
 ## Getting started
 
-1. Download `RC_Expander_Suite` from the Releases page and extract it completely. If there is no release yet, download the source code and run `RC_Expander_Configurator_Win\Build_EXE.bat`. It only needs the .NET Framework that comes with Windows 10 and 11.
-2. Start `RC_Expander_Configurator.exe`. Windows may warn about an unknown publisher, because the app is not signed.
+1. Download `RC_Expander_Configurator.exe` from the [Releases page](https://github.com/Dooodledo/rc-multi-protocol-expander/releases). The firmware is built in, and there is nothing to install. It needs the .NET Framework that comes with Windows 10 and 11.
+2. Start the file. Windows may warn about an unknown publisher, because the app is not signed.
 3. Disconnect the red + wire, remove the propeller and plug in the Pro Micro.
 4. If the firmware is missing or old, the app offers to install it.
 5. Set outputs and channels, then click **Save to expander**.

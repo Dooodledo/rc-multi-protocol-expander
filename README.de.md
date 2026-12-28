@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+> **Mit KI erstellt.** Firmware, Windows-App und Dokumentation wurden größtenteils von KI geschrieben (vor allem Claude von Anthropic). Die Hardware habe ich selbst gebaut und mit meinem Aufbau getestet. Rechne mit Fehlern und prüfe alles selbst, bevor du dich darauf verlässt.
+
 Macht aus dem seriellen Bus eines RC-Empfängers 1 bis 12 Servo-Ausgänge (PWM), mit einem Arduino Pro Micro. Pins, Kanäle und Failsafe stellst du in einer Windows-App ein, gespeichert wird auf dem Board.
 
 ![Windows-App mit Live-Signalen](docs/images/app-de.png)
@@ -19,7 +21,7 @@ Macht aus dem seriellen Bus eines RC-Empfängers 1 bis 12 Servo-Ausgänge (PWM),
 
 ## Sicherheit
 
-> **Status: experimentell.** Firmware und App wurden in der Simulation getestet. Vor dem ersten Flug alles am Boden und ohne Propeller prüfen.
+> **Status: experimentell.** Aufspielen und Grundfunktion wurden auf echter Hardware mit einem Spektrum-Empfänger (SRXL2) getestet. SUMD, Multiplex SRXL, Jeti EX Bus und S.BUS liefen nur in der Simulation. Vor dem ersten Flug alles am Boden und ohne Propeller prüfen.
 
 - **Motorregler am Empfänger lassen, nicht am Expander anschließen.** „Halten“ behält das letzte Gas bei, und 1500 µs sind bei den meisten Reglern Halbgas.
 - **Rote Plus-Leitung trennen** (zwischen Empfänger/BEC und Pro Micro), solange USB steckt.
@@ -38,8 +40,8 @@ Der schwarze Ring der Diode zeigt zu TX0. Die anderen Standardprotokolle brauche
 
 ## Loslegen
 
-1. `RC_Expander_Suite` unter „Releases“ herunterladen und komplett entpacken. Gibt es noch kein Release: Quellcode herunterladen und `RC_Expander_Configurator_Win\Build_EXE.bat` starten. Nötig ist nur das .NET Framework, das in Windows 10 und 11 enthalten ist.
-2. `RC_Expander_Configurator.exe` starten. Windows warnt eventuell vor einem unbekannten Herausgeber, weil die App nicht signiert ist.
+1. `RC_Expander_Configurator.exe` unter [Releases](https://github.com/Dooodledo/rc-multi-protocol-expander/releases) herunterladen. Die Firmware ist eingebaut, installieren musst du nichts. Nötig ist nur das .NET Framework, das in Windows 10 und 11 enthalten ist.
+2. Die Datei starten. Windows warnt eventuell vor einem unbekannten Herausgeber, weil die App nicht signiert ist.
 3. Rote Plus-Leitung trennen, Propeller abnehmen, Pro Micro anstecken.
 4. Fehlt die Firmware oder ist sie alt, bietet die App das Aufspielen an.
 5. Ausgänge und Kanäle einstellen und auf **Auf Expander speichern** klicken.
