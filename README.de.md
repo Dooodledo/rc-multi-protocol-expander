@@ -1,0 +1,69 @@
+# RC Multi-Protokoll-Expander
+
+[English](README.md)
+
+Macht aus dem seriellen Bus eines RC-Empfängers 1 bis 12 Servo-Ausgänge (PWM), mit einem Arduino Pro Micro. Pins, Kanäle und Failsafe stellst du in einer Windows-App ein, gespeichert wird auf dem Board.
+
+![Windows-App mit Live-Signalen](docs/images/app-de.png)
+
+*App im Testlauf mit simuliertem Empfänger.*
+
+## Funktionen
+
+- Erkennt das Protokoll selbst: Spektrum SRXL2, Graupner SUMD, Multiplex SRXL, Jeti EX Bus. Futaba S.BUS / S.BUS2 ist optional und braucht einen Inverter.
+- Bis zu 12 Ausgänge, jeder frei einem von 20 Kanälen zugeordnet
+- Ausgänge bleiben stumm, bis ihr Kanal empfangen wurde
+- Failsafe: letzte Position halten oder auf 1500 µs fahren
+- Windows-App auf Deutsch und Englisch mit Live-Anzeige
+- Die App spielt die Firmware selbst auf, ohne Arduino IDE
+
+## Sicherheit
+
+> **Status: experimentell.** Firmware und App wurden in der Simulation getestet. Vor dem ersten Flug alles am Boden und ohne Propeller prüfen.
+
+- **Motorregler am Empfänger lassen, nicht am Expander anschließen.** „Halten“ behält das letzte Gas bei, und 1500 µs sind bei den meisten Reglern Halbgas.
+- **Rote Plus-Leitung trennen** (zwischen Empfänger/BEC und Pro Micro), solange USB steckt.
+- **Nie mehr als 5,5 V an VCC.**
+- **Vor mehr als 5,5 V an RAW das Board prüfen.** Manche USB-C-Boards haben keinen Regler zwischen RAW und VCC. Stromlos darf zwischen beiden Pins kein Durchgang sein.
+- **Servostrom nicht über den Pro Micro leiten.**
+- **Nur Boards mit 5 V / 16 MHz verwenden.** Auf der Version mit 3,3 V / 8 MHz läuft die Firmware nicht und kann den USB-Anschluss unbrauchbar machen.
+
+Benutzung auf eigene Gefahr.
+
+## Verdrahtung für SRXL2
+
+![SRXL2-Verdrahtung mit BAT43-Diode](docs/images/wiring-srxl2.png)
+
+Der schwarze Ring der Diode zeigt zu TX0. Die anderen Standardprotokolle brauchen nur Signal an RX1 und gemeinsame Masse. Teileliste, Pintabelle, S.BUS-Inverter und Fehlersuche stehen in der [Bauanleitung (PDF, Englisch)](docs/RC_Multi-Protocol_Expander_Guide_v3.2.pdf).
+
+## Loslegen
+
+1. `RC_Expander_Suite` unter „Releases“ herunterladen und komplett entpacken. Gibt es noch kein Release: Quellcode herunterladen und `RC_Expander_Configurator_Win\Build_EXE.bat` starten. Nötig ist nur das .NET Framework, das in Windows 10 und 11 enthalten ist.
+2. `RC_Expander_Configurator.exe` starten. Windows warnt eventuell vor einem unbekannten Herausgeber, weil die App nicht signiert ist.
+3. Rote Plus-Leitung trennen, Propeller abnehmen, Pro Micro anstecken.
+4. Fehlt die Firmware oder ist sie alt, bietet die App das Aufspielen an.
+5. Ausgänge und Kanäle einstellen und auf **Auf Expander speichern** klicken.
+
+## Werkseinstellung
+
+| Ausgänge | Pins am Pro Micro | Kanäle |
+|---|---|---|
+| 1–5 (aktiv) | 2, 3, 4, 5, 6 | 9–13 |
+| 6–12 (aus) | 7, 8, 9, 10, 14, 15, 16 | 14–20 |
+
+Die Pins 18–21 (A0–A3) sind ebenfalls nutzbar.
+
+## Firmware ändern
+
+`Multi_RC_Expander/Multi_RC_Expander.ino` in der Arduino IDE öffnen, Board **Arduino Leonardo** wählen und bei Bedarf die Bibliothek **Servo** installieren. Wichtige Schalter oben im Sketch:
+
+| Schalter | Bedeutung |
+|---|---|
+| `ENABLE_FUTABA_SBUS` | `1` schaltet S.BUS / S.BUS2 dazu |
+| `SRXL2_US_AT_100` | Servoweg bei ±100 %: `400` = 1100–1900 µs, `500` = 1000–2000 µs |
+
+## Fremder Code
+
+`spm_srxl.c` und `spm_srxl.h` stammen unverändert aus [SpektrumRC/SRXL2](https://github.com/SpektrumRC/SRXL2), © Horizon Hobby, LLC, MIT-Lizenz. Der Lizenztext steht in beiden Dateien.
+
+Das Projekt steht in keiner Verbindung zu Spektrum, Horizon Hobby, Graupner, Multiplex, Jeti, Futaba oder Arduino.

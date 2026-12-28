@@ -1,0 +1,607 @@
+// Multi_RC_Expander.ino - v3.2
+// RC serial bus -> 1..12 servo PWM outputs. Arduino Pro Micro, ATmega32U4, 5 V / 16 MHz.
+// SRXL2, Graupner SUMD, Multiplex SRXL, Jeti EX Bus, optional Futaba S.BUS / S.BUS2.
+
+#include <Servo.h>
+#include <EEPROM.h>
+#include "spm_srxl.h"
+
+// ---- Build options ---------------------------------------------------------
+#define ENABLE_FUTABA_SBUS    0      // 1 = also scan for S.BUS (needs the NPN inverter)
+#define SRXL2_US_AT_100       400    // SRXL2 travel at 100 %: 400 = 1100..1900 us
+
+#define MAX_OUTPUTS           12
+#define MAX_CHANNELS          20
+#define PULSE_MIN_US          850
+#define PULSE_MAX_US          2150
+#define PULSE_NEUTRAL_US      1500
+#define PULSE_DEADBAND_US     2
+#define LINK_TIMEOUT_MS       500    // no channel data for this long = signal lost
+#define FRAME_GAP_US          1000   // line idle for this long = frame boundary
+#define FIRST_DWELL_MS        1500   // first try after power-up or signal loss
+#define SCAN_DWELL_115K_MS    400    // SRXL2 needs time for its handshake
+#define SCAN_DWELL_OTHER_MS   80
+#define SRXL_TICK_MS          50     // SRXL2 handshake interval
+#define SBUS_FRAMES_TO_LOCK   3      // S.BUS has no checksum, so ask for several frames
+
+const uint8_t TX_PIN = 1;
+
+// ---- Types (kept above all functions for the Arduino prototype generator) --
+struct ExpanderConfig {
+  uint8_t magic[4];
+  uint8_t numChannels;               // 1..12 active outputs
+  uint8_t holdOnFailsafe;            // 1 = hold last pulse, 0 = go to 1500 us
+  uint8_t pins[MAX_OUTPUTS];         // Arduino pin numbers
+  uint8_t channels[MAX_OUTPUTS];     // RC channel, 1..20
+  uint8_t checksum;                  // must stay the last member
+};
+
+enum Protocol : uint8_t {
+  PROTO_SCANNING = 0,
+  PROTO_SRXL2,
+  PROTO_JETI_EXBUS,
+  PROTO_GRAUPNER_SUMD,
+  PROTO_MPX_SRXL,
+  PROTO_FUTABA_SBUS
+};
+
+enum FrameResult : uint8_t {
+  FRAME_BAD,                         // checksum or format wrong
+  FRAME_OTHER,                       // valid, but carries no channel data
+  FRAME_CHANNELS                     // valid channel or failsafe data
+};
+
+struct ScanMode {
+  uint32_t baud;
+  uint8_t  uartConfig;
+};
+
+const ScanMode SCAN_MODES[] = {
+  {115200UL, SERIAL_8N1},            // 0: SRXL2, SUMD, Multiplex SRXL
+  {125000UL, SERIAL_8N1},            // 1: Jeti EX Bus
+  {250000UL, SERIAL_8N1},            // 2: Jeti EX Bus HS
+#if ENABLE_FUTABA_SBUS
+  {100000UL, SERIAL_8E2},            // 3: Futaba S.BUS / S.BUS2 (inverted by hardware)
+#endif
+};
+const uint8_t NUM_SCAN_MODES = sizeof(SCAN_MODES) / sizeof(SCAN_MODES[0]);
+
+// ---- State -----------------------------------------------------------------
+const uint8_t CFG_MAGIC[4] = {'R', 'C', 'E', 0x02};
+const uint8_t DEFAULT_PINS[MAX_OUTPUTS] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 15, 16};
+
+ExpanderConfig cfg;
+Servo    servos[MAX_OUTPUTS];
+bool     servoAttached[MAX_OUTPUTS];
+uint16_t lastWrittenUs[MAX_OUTPUTS];
+uint16_t liveChannelUs[MAX_CHANNELS]; // 0 = nothing received yet
+
+Protocol activeProtocol = PROTO_SCANNING;
+uint8_t  scanMode = 0;
+uint32_t scanStartMs = 0;
+uint16_t scanDwellMs = FIRST_DWELL_MS;
+
+uint8_t  rxBuffer[SRXL_MAX_BUFFER_SIZE];
+uint8_t  rxIndex = 0;
+bool     sbusSkipToGap = false;
+uint8_t  sbusGoodFrames = 0;
+uint32_t lastByteUs = 0;
+uint32_t lastByteMs = 0;
+uint32_t lastSrxlTickMs = 0;
+uint32_t lastChannelMs = 0;
+bool     srxlGotChannels = false;
+
+char     usbCmdBuf[160];
+uint8_t  usbCmdIdx = 0;
+bool     usbCmdOverflow = false;
+
+// ---- Configuration / EEPROM ------------------------------------------------
+bool isValidProMicroPin(int p) {
+  return (p >= 2 && p <= 10) || (p >= 14 && p <= 16) || (p >= 18 && p <= 21);
+}
+
+uint8_t calcConfigChecksum(const ExpanderConfig& c) {
+  const uint8_t* raw = (const uint8_t*)&c;
+  uint8_t cs = 0x5A;
+  for (uint8_t i = 0; i < sizeof(ExpanderConfig) - 1; i++) cs ^= raw[i];
+  return cs;
+}
+
+// Pins, channels and count in range, and no pin used by two active outputs.
+bool isConfigUsable(const ExpanderConfig& c) {
+  if (c.numChannels < 1 || c.numChannels > MAX_OUTPUTS || c.holdOnFailsafe > 1) return false;
+  for (uint8_t i = 0; i < MAX_OUTPUTS; i++) {
+    if (!isValidProMicroPin(c.pins[i])) return false;
+    if (c.channels[i] < 1 || c.channels[i] > MAX_CHANNELS) return false;
+    if (i >= c.numChannels) continue;
+    for (uint8_t j = 0; j < i; j++) {
+      if (c.pins[j] == c.pins[i]) return false;
+    }
+  }
+  return true;
+}
+
+void setDefaultConfig() {
+  cfg.numChannels = 5;
+  cfg.holdOnFailsafe = 1;
+  for (uint8_t i = 0; i < MAX_OUTPUTS; i++) {
+    cfg.pins[i] = DEFAULT_PINS[i];
+    cfg.channels[i] = 9 + i;
+  }
+}
+
+void saveConfigToEEPROM() {
+  memcpy(cfg.magic, CFG_MAGIC, sizeof(CFG_MAGIC));
+  cfg.checksum = calcConfigChecksum(cfg);
+  EEPROM.put(0, cfg);                // writes only bytes that changed
+}
+
+void loadConfigFromEEPROM() {
+  EEPROM.get(0, cfg);
+  if (memcmp(cfg.magic, CFG_MAGIC, sizeof(CFG_MAGIC)) != 0 ||
+      cfg.checksum != calcConfigChecksum(cfg) || !isConfigUsable(cfg)) {
+    setDefaultConfig();
+    saveConfigToEEPROM();
+  }
+}
+
+// ---- Servo outputs ---------------------------------------------------------
+// An output stays silent until its channel has been received once. That way no
+// servo jumps to centre and no ESC sees half throttle at power-up.
+void writeOutput(uint8_t i, uint16_t us) {
+  if (!servoAttached[i]) {
+    servos[i].writeMicroseconds(us); // value first, so the first pulse is right
+    servos[i].attach(cfg.pins[i]);
+    servos[i].writeMicroseconds(us);
+    servoAttached[i] = true;
+  } else {
+    uint16_t diff = (us > lastWrittenUs[i]) ? us - lastWrittenUs[i] : lastWrittenUs[i] - us;
+    if (diff < PULSE_DEADBAND_US) return;
+    servos[i].writeMicroseconds(us);
+  }
+  lastWrittenUs[i] = us;
+}
+
+void applyServoConfig() {
+  for (uint8_t i = 0; i < MAX_OUTPUTS; i++) {
+    if (servoAttached[i]) servos[i].detach();
+    servoAttached[i] = false;
+  }
+  for (uint8_t i = 0; i < cfg.numChannels; i++) {
+    uint16_t us = liveChannelUs[cfg.channels[i] - 1];
+    if (us != 0) writeOutput(i, us);
+  }
+}
+
+void writeChannelPulse(uint8_t chZeroBased, int us) {
+  if (chZeroBased >= MAX_CHANNELS) return;
+  us = constrain(us, PULSE_MIN_US, PULSE_MAX_US);
+  liveChannelUs[chZeroBased] = (uint16_t)us;
+  for (uint8_t i = 0; i < cfg.numChannels; i++) {
+    if (cfg.channels[i] == chZeroBased + 1) writeOutput(i, (uint16_t)us);
+  }
+}
+
+// Receiver reports failsafe, or the signal has gone: hold, or drive to 1500 us.
+void applyFailsafe() {
+  if (cfg.holdOnFailsafe) return;
+  for (uint8_t i = 0; i < cfg.numChannels; i++) {
+    if (servoAttached[i]) writeChannelPulse(cfg.channels[i] - 1, PULSE_NEUTRAL_US);
+  }
+}
+
+const __FlashStringHelper* getProtocolName() {
+  switch (activeProtocol) {
+    case PROTO_SRXL2:         return F("SRXL2");
+    case PROTO_JETI_EXBUS:    return F("JETI_EXBUS");
+    case PROTO_GRAUPNER_SUMD: return F("GRAUPNER_SUMD");
+    case PROTO_MPX_SRXL:      return F("MPX_SRXL");
+    case PROTO_FUTABA_SBUS:   return F("FUTABA_SBUS");
+    default:                  return F("SCANNING");
+  }
+}
+
+// ---- Checksums -------------------------------------------------------------
+uint16_t crc16Ccitt(const uint8_t* data, uint8_t len) { // MSB first (SUMD, Multiplex)
+  uint16_t crc = 0;
+  while (len--) {
+    crc ^= (uint16_t)(*data++) << 8;
+    for (uint8_t b = 0; b < 8; b++) crc = (crc & 0x8000) ? (crc << 1) ^ 0x1021 : crc << 1;
+  }
+  return crc;
+}
+
+uint16_t crc16Jeti(const uint8_t* data, uint8_t len) {  // LSB first (EX Bus)
+  uint16_t crc = 0;
+  while (len--) {
+    crc ^= *data++;
+    for (uint8_t b = 0; b < 8; b++) crc = (crc & 1) ? (crc >> 1) ^ 0x8408 : crc >> 1;
+  }
+  return crc;
+}
+
+uint16_t be16(const uint8_t* p) { return ((uint16_t)p[0] << 8) | p[1]; }
+uint16_t le16(const uint8_t* p) { return ((uint16_t)p[1] << 8) | p[0]; }
+
+// ---- UART and SRXL2 library glue -------------------------------------------
+// Listen only: the transmitter is off and TX0 floats, so the bus is not driven.
+void openUart(uint32_t baud, uint8_t config) {
+  Serial1.end();
+  pinMode(TX_PIN, INPUT);
+  Serial1.begin(baud, config);
+  UCSR1B &= ~_BV(TXEN1);
+}
+
+extern "C" void uartSetBaud(uint8_t uart, uint32_t baudRate) {
+  (void)uart;
+  openUart(baudRate, SERIAL_8N1);
+}
+
+// Half duplex: the receiver is off while we talk, so we never read our own echo.
+extern "C" void uartTransmit(uint8_t uart, uint8_t* pBuffer, uint8_t length) {
+  (void)uart;
+  UCSR1B = (UCSR1B & ~_BV(RXEN1)) | _BV(TXEN1);
+  Serial1.write(pBuffer, length);
+  Serial1.flush();                   // wait until the last stop bit is out
+  UCSR1B = (UCSR1B & ~_BV(TXEN1)) | _BV(RXEN1);
+}
+
+// values[] is packed: it holds only the channels whose mask bit is set.
+extern "C" void userProvidedReceivedChannelData(SrxlChannelData* pChannelData, bool isFailsafe) {
+  srxlGotChannels = true;
+  if (isFailsafe) {
+    applyFailsafe();
+    return;
+  }
+  uint8_t packedIdx = 0;
+  for (uint8_t ch = 0; ch < MAX_CHANNELS; ch++) {
+    if (!(pChannelData->mask & (1UL << ch))) continue;
+    long v = (long)pChannelData->values[packedIdx++] - 32768L;
+    writeChannelPulse(ch, (int)(PULSE_NEUTRAL_US + v * SRXL2_US_AT_100 / 21856L));
+  }
+}
+
+// ---- Frame parsers ---------------------------------------------------------
+FrameResult parseSrxl2(uint8_t* buf, uint8_t len) {
+  srxlGotChannels = false;
+  if (!srxlParsePacket(0, buf, len)) return FRAME_BAD; // also sends handshake/telemetry replies
+  return srxlGotChannels ? FRAME_CHANNELS : FRAME_OTHER;
+}
+
+FrameResult parseJetiExBus(const uint8_t* buf, uint8_t len) {
+  if (crc16Jeti(buf, len - 2) != le16(&buf[len - 2])) return FRAME_BAD;
+  if (buf[0] != 0x3E || buf[4] != 0x31) return FRAME_OTHER;   // telemetry or menu request
+  if (buf[5] > len - 8) return FRAME_BAD;
+  uint8_t n = min(buf[5] / 2, MAX_CHANNELS);
+  for (uint8_t ch = 0; ch < n; ch++) writeChannelPulse(ch, le16(&buf[6 + ch * 2]) / 8);
+  return FRAME_CHANNELS;
+}
+
+FrameResult parseGraupnerSumd(const uint8_t* buf, uint8_t len) {
+  if (crc16Ccitt(buf, len - 2) != be16(&buf[len - 2])) return FRAME_BAD;
+  if (buf[1] == 0x81) {
+    applyFailsafe();
+    return FRAME_CHANNELS;
+  }
+  uint8_t n = min(buf[2], MAX_CHANNELS);
+  for (uint8_t ch = 0; ch < n; ch++) writeChannelPulse(ch, be16(&buf[3 + ch * 2]) / 8);
+  return FRAME_CHANNELS;
+}
+
+// 12-bit value: 0x000 = 800 us, 0x800 = 1500 us, 0xFFF = 2200 us
+FrameResult parseMpxSrxl(const uint8_t* buf, uint8_t len) {
+  if (crc16Ccitt(buf, len - 2) != be16(&buf[len - 2])) return FRAME_BAD;
+  uint8_t n = (len - 3) / 2;
+  for (uint8_t ch = 0; ch < n; ch++) {
+    long v = (long)(be16(&buf[1 + ch * 2]) & 0x0FFF) - 2048L;
+    writeChannelPulse(ch, (int)(PULSE_NEUTRAL_US + v * 700L / 2048L));
+  }
+  return FRAME_CHANNELS;
+}
+
+#if ENABLE_FUTABA_SBUS
+FrameResult parseFutabaSbus(const uint8_t* buf) {
+  // End byte: 0x00 = S.BUS, 0x04 / 0x14 / 0x24 / 0x34 = S.BUS2
+  if (buf[24] != 0x00 && (buf[24] & 0xCF) != 0x04) {
+    sbusGoodFrames = 0;
+    return FRAME_BAD;
+  }
+  if (activeProtocol == PROTO_SCANNING && ++sbusGoodFrames < SBUS_FRAMES_TO_LOCK) return FRAME_OTHER;
+
+  uint8_t flags = buf[23];
+  if (flags & 0x08) {                // bit 3 = failsafe active
+    applyFailsafe();
+    return FRAME_CHANNELS;
+  }
+  // 16 channels x 11 bit, LSB first, in bytes 1..22
+  uint32_t bits = 0;
+  uint8_t  nBits = 0, ch = 0;
+  for (uint8_t i = 1; i <= 22; i++) {
+    bits |= (uint32_t)buf[i] << nBits;
+    nBits += 8;
+    if (nBits >= 11) {
+      writeChannelPulse(ch++, (int)((bits & 0x07FF) * 5 / 8) + 880); // 1024 = 1520 us
+      bits >>= 11;
+      nBits -= 11;
+    }
+  }
+  writeChannelPulse(16, (flags & 0x01) ? 2000 : 1000);
+  writeChannelPulse(17, (flags & 0x02) ? 2000 : 1000);
+  return FRAME_CHANNELS;
+}
+#endif
+
+// ---- Framing ---------------------------------------------------------------
+// Length of the frame that starts at rxBuffer[0].
+// 0 = need more bytes, -1 = no valid frame can start here.
+int8_t expectedFrameLength() {
+  uint8_t b0 = rxBuffer[0], b1 = rxBuffer[1], b2 = rxBuffer[2];
+  uint32_t baud = SCAN_MODES[scanMode].baud;
+
+  if (baud == 115200UL) {
+    switch (b0) {
+      case 0xA1: return 27;          // Multiplex SRXL v1, 12 channels
+      case 0xA2: return 35;          // Multiplex SRXL v2, 16 channels
+      case 0xA6:                     // Spektrum SRXL2
+        if (rxIndex < 3) return 0;
+        return (b2 >= 5 && b2 <= SRXL_MAX_BUFFER_SIZE) ? b2 : -1;
+      case 0xA8:                     // Graupner SUMD
+        if (rxIndex < 3) return 0;
+        return ((b1 == 0x01 || b1 == 0x81) && b2 >= 2 && b2 <= 32) ? 5 + 2 * b2 : -1;
+      default: return -1;
+    }
+  }
+#if ENABLE_FUTABA_SBUS
+  if (baud == 100000UL) return (b0 == 0x0F) ? 25 : -1;
+#endif
+  if (b0 != 0x3E && b0 != 0x3D) return -1; // Jeti EX Bus
+  if (rxIndex < 3) return 0;
+  return ((b1 == 0x01 || b1 == 0x03) && b2 >= 8 && b2 <= sizeof(rxBuffer)) ? b2 : -1;
+}
+
+FrameResult parseFrame(uint8_t len, Protocol& proto) {
+  switch (rxBuffer[0]) {
+    case 0xA6: proto = PROTO_SRXL2;         return parseSrxl2(rxBuffer, len);
+    case 0xA8: proto = PROTO_GRAUPNER_SUMD; return parseGraupnerSumd(rxBuffer, len);
+    case 0xA1:
+    case 0xA2: proto = PROTO_MPX_SRXL;      return parseMpxSrxl(rxBuffer, len);
+#if ENABLE_FUTABA_SBUS
+    case 0x0F: proto = PROTO_FUTABA_SBUS;   return parseFutabaSbus(rxBuffer);
+#endif
+    default:   proto = PROTO_JETI_EXBUS;    return parseJetiExBus(rxBuffer, len);
+  }
+}
+
+void dropBytes(uint8_t n) {
+  rxIndex -= n;
+  memmove(rxBuffer, rxBuffer + n, rxIndex);
+}
+
+void processRxBuffer() {
+  while (rxIndex > 0) {
+    int8_t need = expectedFrameLength();
+    if (need == 0 || (need > 0 && rxIndex < need)) return; // frame not complete yet
+
+    Protocol proto = PROTO_SCANNING;
+    FrameResult result = (need < 0) ? FRAME_BAD : parseFrame((uint8_t)need, proto);
+    if (result == FRAME_BAD) {
+#if ENABLE_FUTABA_SBUS
+      if (SCAN_MODES[scanMode].baud == 100000UL) { // no checksum: resync on the pause only
+        rxIndex = 0;
+        sbusSkipToGap = true;
+        return;
+      }
+#endif
+      dropBytes(1);                  // look for the next possible start byte
+      continue;
+    }
+
+    dropBytes((uint8_t)need);
+    scanStartMs = millis();          // something valid is here, so stay on this mode
+    if (result == FRAME_CHANNELS) {
+      activeProtocol = proto;
+      lastChannelMs = millis();
+    }
+  }
+}
+
+// ---- Scanner ---------------------------------------------------------------
+void startScanMode(uint8_t mode, uint16_t dwellMs) {
+  scanMode = mode;
+  scanDwellMs = dwellMs;
+  scanStartMs = lastByteMs = lastSrxlTickMs = millis();
+  rxIndex = 0;
+  sbusSkipToGap = false;
+  sbusGoodFrames = 0;
+  openUart(SCAN_MODES[mode].baud, SCAN_MODES[mode].uartConfig);
+  if (mode == 0) srxlInitBus(0, 1, SRXL_SUPPORTED_BAUD_RATES);
+}
+
+void serviceReceiver() {
+  if (Serial1.available()) {
+    while (Serial1.available()) {
+      uint8_t b = Serial1.read();
+      lastByteUs = micros();
+      lastByteMs = millis();
+      if (sbusSkipToGap) continue;
+      if (rxIndex >= sizeof(rxBuffer)) rxIndex = 0; // cannot happen, but never overflow
+      rxBuffer[rxIndex++] = b;
+      processRxBuffer();
+    }
+  } else if ((rxIndex > 0 || sbusSkipToGap) && micros() - lastByteUs > FRAME_GAP_US) {
+    rxIndex = 0;                     // pause on the line: the next byte starts a frame
+    sbusSkipToGap = false;
+  }
+
+  uint32_t now = millis();
+
+  // The SRXL2 state machine counts idle time. It announces us to the receiver
+  // every 50 ms, but only on a silent line and never next to another protocol.
+  if (scanMode == 0 && (activeProtocol == PROTO_SCANNING || activeProtocol == PROTO_SRXL2) &&
+      now - lastByteMs >= SRXL_TICK_MS && now - lastSrxlTickMs >= SRXL_TICK_MS) {
+    lastSrxlTickMs = now;
+    srxlRun(0, SRXL_TICK_MS);
+  }
+
+  if (activeProtocol != PROTO_SCANNING) {
+    if (now - lastChannelMs > LINK_TIMEOUT_MS) {
+      activeProtocol = PROTO_SCANNING;
+      applyFailsafe();
+      startScanMode(scanMode, FIRST_DWELL_MS); // most likely the same receiver returns
+    }
+  } else if (now - scanStartMs > scanDwellMs) {
+    uint8_t next = (scanMode + 1) % NUM_SCAN_MODES;
+    startScanMode(next, next == 0 ? SCAN_DWELL_115K_MS : SCAN_DWELL_OTHER_MS);
+  }
+}
+
+// ---- USB command line (115200 baud, one command per line) ------------------
+// Same command set as RC_Expander_Configurator.exe.
+// PING                                 -> PONG|RCE_V3.2
+// GET_CFG                              -> CFG|count|hold|protocol|pin:ch,... (12 pairs)
+// SET_CFG|count|hold|pin:ch,pin:ch,... -> OK|SAVED or ERR|reason
+// GET_LIVE                             -> LIVE|protocol|us1,...,us20   (0 = not received)
+// RESET_DEF                            -> OK|SAVED
+void sendConfigResponse() {
+  Serial.print(F("CFG|"));
+  Serial.print(cfg.numChannels);
+  Serial.print('|');
+  Serial.print(cfg.holdOnFailsafe);
+  Serial.print('|');
+  Serial.print(getProtocolName());
+  Serial.print('|');
+  for (uint8_t i = 0; i < MAX_OUTPUTS; i++) {
+    if (i) Serial.print(',');
+    Serial.print(cfg.pins[i]);
+    Serial.print(':');
+    Serial.print(cfg.channels[i]);
+  }
+  Serial.println();
+}
+
+void sendLiveResponse() {
+  Serial.print(F("LIVE|"));
+  Serial.print(getProtocolName());
+  Serial.print('|');
+  for (uint8_t ch = 0; ch < MAX_CHANNELS; ch++) {
+    if (ch) Serial.print(',');
+    Serial.print(liveChannelUs[ch]);
+  }
+  Serial.println();
+}
+
+void activateAndSaveConfig(const ExpanderConfig& newCfg) {
+  for (uint8_t i = 0; i < MAX_OUTPUTS; i++) {
+    if (servoAttached[i]) servos[i].detach();
+    servoAttached[i] = false;
+  }
+  cfg = newCfg;
+  saveConfigToEEPROM();
+  applyServoConfig();
+  Serial.println(F("OK|SAVED"));
+}
+
+void handleSetConfigCommand(char* args) {
+  char* tokCount = strtok(args, "|");
+  char* tokHold  = strtok(NULL, "|");
+  char* tokMap   = strtok(NULL, "|");
+  if (!tokCount || !tokHold || !tokMap) {
+    Serial.println(F("ERR|FORMAT"));
+    return;
+  }
+  int newCount = atoi(tokCount);
+  if (newCount < 1 || newCount > MAX_OUTPUTS) {
+    Serial.println(F("ERR|COUNT"));
+    return;
+  }
+
+  ExpanderConfig newCfg = cfg;       // change nothing until everything is checked
+  newCfg.numChannels = newCount;
+  newCfg.holdOnFailsafe = (atoi(tokHold) != 0) ? 1 : 0;
+
+  uint8_t idx = 0;
+  for (char* pair = strtok(tokMap, ","); pair != NULL; pair = strtok(NULL, ",")) {
+    char* colon = strchr(pair, ':');
+    if (!colon || idx >= MAX_OUTPUTS) {
+      Serial.println(F("ERR|PAIR"));
+      return;
+    }
+    *colon = '\0';
+    int p = atoi(pair);
+    int c = atoi(colon + 1);
+    if (!isValidProMicroPin(p)) {
+      Serial.println(F("ERR|PIN"));
+      return;
+    }
+    if (c < 1 || c > MAX_CHANNELS) {
+      Serial.println(F("ERR|CHANNEL"));
+      return;
+    }
+    newCfg.pins[idx] = p;
+    newCfg.channels[idx] = c;
+    idx++;
+  }
+  if (idx < newCount) {
+    Serial.println(F("ERR|PAIR"));
+    return;
+  }
+  if (!isConfigUsable(newCfg)) {
+    Serial.println(F("ERR|DUPLICATE_PIN"));
+    return;
+  }
+  activateAndSaveConfig(newCfg);
+}
+
+void handleUsbCommand(char* line) {
+  if (strcmp(line, "PING") == 0) {
+    Serial.println(F("PONG|RCE_V3.2"));
+  } else if (strcmp(line, "GET_CFG") == 0) {
+    sendConfigResponse();
+  } else if (strncmp(line, "SET_CFG|", 8) == 0) {
+    handleSetConfigCommand(line + 8);
+  } else if (strcmp(line, "GET_LIVE") == 0) {
+    sendLiveResponse();
+  } else if (strcmp(line, "RESET_DEF") == 0) {
+    applyDefaults();
+  } else {
+    Serial.println(F("ERR|UNKNOWN"));
+  }
+}
+
+void applyDefaults() {
+  ExpanderConfig old = cfg;
+  setDefaultConfig();
+  ExpanderConfig fresh = cfg;
+  cfg = old;
+  activateAndSaveConfig(fresh);
+}
+
+void serviceUsb() {
+  while (Serial.available()) {
+    char c = Serial.read();
+    if (c == '\r' || c == '\n') {
+      usbCmdBuf[usbCmdIdx] = '\0';
+      if (usbCmdOverflow) Serial.println(F("ERR|LENGTH"));
+      else if (usbCmdIdx > 0) handleUsbCommand(usbCmdBuf);
+      usbCmdIdx = 0;
+      usbCmdOverflow = false;
+    } else if (usbCmdIdx < sizeof(usbCmdBuf) - 1) {
+      usbCmdBuf[usbCmdIdx++] = c;
+    } else {
+      usbCmdOverflow = true;
+    }
+  }
+}
+
+// ---- Arduino entry points --------------------------------------------------
+void setup() {
+  Serial.begin(115200);              // never wait for the PC: the model must start without it
+  loadConfigFromEEPROM();
+  srxlInitDevice(SRXL_DEVICE_ID, SRXL_DEVICE_PRIORITY, SRXL_DEVICE_INFO, 0x52434531UL);
+  startScanMode(0, FIRST_DWELL_MS);
+}
+
+void loop() {
+  serviceReceiver();
+  serviceUsb();
+}
