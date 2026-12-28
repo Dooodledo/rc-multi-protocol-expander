@@ -73,4 +73,4 @@ jobs:
           if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --generate-notes --title "$TAG"
           fi
-          gh release upload "$TAG" "RC_Expander_Suite_$TAG.zip" --repo "$GITHUB_REPOSITORY" --clobber
+                 gh release upload "$TAG" RC_Expander_Suite/RC_Expander_Configurator.exe RC_Expander_Suite/docs/*.pdf --repo "$GITHUB_REPOSITORY" --clobber
