@@ -2,8 +2,6 @@
 
 [English](README.md)
 
-> **Mit KI erstellt.** Firmware, Windows-App und Dokumentation wurden größtenteils von KI geschrieben (vor allem Claude von Anthropic). Die Hardware habe ich selbst gebaut und mit meinem Aufbau getestet. Rechne mit Fehlern und prüfe alles selbst, bevor du dich darauf verlässt.
-
 Macht aus dem seriellen Bus eines RC-Empfängers 1 bis 12 Servo-Ausgänge (PWM), mit einem Arduino Pro Micro. Pins, Kanäle und Failsafe stellst du in einer Windows-App ein, gespeichert wird auf dem Board.
 
 ![Windows-App mit Live-Signalen](docs/images/app-de.png)
