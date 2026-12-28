@@ -58,7 +58,7 @@ Meist bricht die Versorgung ein und der Pro Micro startet neu. BEC, Kabelquersch
 <details>
 <summary><b>Servoweg ist nach dem Update kleiner</b></summary>
 
-Seit Firmware 3.2 ergeben ±100 % bei SRXL2 1100–1900 µs statt 1000–2000 µs. Für den alten Weg in der App (ab 3.6) unter **Servoweg** auf **1000–2000 µs** stellen und speichern.
+Seit Firmware 3.2 ergeben ±100 % bei SRXL2 1100–1900 µs statt 1000–2000 µs. Wer Servoweg oder S.BUS im Sketch geändert hatte, stellt das nach dem Update auf 3.3 in der App neu ein. Für den alten Weg in der App (ab 3.6) unter **Servoweg** auf **1000–2000 µs** stellen und speichern.
 
 </details>
 

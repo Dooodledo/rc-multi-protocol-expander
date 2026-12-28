@@ -4,7 +4,9 @@
 
 - Servo travel (Spektrum) and Futaba S.BUS are set in the app, no code changes needed
 - New for every output: direction and centre (±200 µs)
-- Pins, channels and failsafe of firmware 3.0 to 3.2 are taken over during the update
+- Fixed: saving could leave an output pin at a steady 5 V or send one overlong pulse
+- App asks before unsaved entries replace different settings on another expander
+- Pins, channels and failsafe of firmware 3.0 to 3.2 are taken over during the update. If you had enabled S.BUS or changed the travel in the sketch, set it again in the app
 - Going back to an older firmware resets the board to factory settings
 - Configuration files contain the new settings, older files can still be loaded
 

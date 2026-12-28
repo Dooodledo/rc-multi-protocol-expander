@@ -208,11 +208,30 @@ void writeOutput(uint8_t i, uint16_t channelUs) {
   lastWrittenUs[i] = us;
 }
 
-void applyServoConfig() {
+// Servo.detach() leaves the pin as it is. In the middle of a pulse that would be a
+// steady 5 V. So let the pulse end first, then stop the output and keep it LOW.
+// Uses cfg.pins, so call it before cfg changes.
+void detachOutputs() {
   for (uint8_t i = 0; i < MAX_OUTPUTS; i++) {
-    if (servoAttached[i]) servos[i].detach();
+    if (!servoAttached[i]) continue;
+    uint32_t start = micros();
+    bool stopped = false;
+    while (!stopped) {
+      bool late = micros() - start > PULSE_MAX_US + 500U;
+      noInterrupts();                // no new pulse between check and detach
+      if (late || digitalRead(cfg.pins[i]) == LOW) {
+        servos[i].detach();
+        digitalWrite(cfg.pins[i], LOW);
+        stopped = true;
+      }
+      interrupts();
+    }
     servoAttached[i] = false;
   }
+}
+
+void applyServoConfig() {
+  detachOutputs();
   for (uint8_t i = 0; i < cfg.numChannels; i++) {
     uint16_t us = liveChannelUs[cfg.channels[i] - 1];
     if (us != 0) writeOutput(i, us);
@@ -544,10 +563,7 @@ void sendLiveResponse() {
 }
 
 void activateAndSaveConfig(const ExpanderConfig& newCfg) {
-  for (uint8_t i = 0; i < MAX_OUTPUTS; i++) {
-    if (servoAttached[i]) servos[i].detach();
-    servoAttached[i] = false;
-  }
+  detachOutputs();
   cfg = newCfg;
   saveConfigToEEPROM();
   applyServoConfig();

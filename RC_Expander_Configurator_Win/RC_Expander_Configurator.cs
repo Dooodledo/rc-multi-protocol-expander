@@ -161,6 +161,12 @@ namespace RCExpanderConfigurator
               "Servo travel, S.BUS, direction and centre need firmware 3.3, available under “Firmware”." },
             { "Diese Datei enthält auch Servoweg, S.BUS, Richtung und Mitte. Die Firmware auf dem Expander kennt das noch nicht, deshalb wurde nur die Belegung übernommen.",
               "This file also contains servo travel, S.BUS, direction and centre. The firmware on the expander does not support these yet, so only pins, channels and failsafe were loaded." },
+            { "Auf diesem Expander sind andere Einstellungen gespeichert, als die App gerade zeigt.\n\nVom Expander laden?\n\nJa: Deine ungespeicherten Eingaben werden verworfen.\nNein: Deine Eingaben bleiben stehen. Erst beim Speichern ersetzen sie die Einstellungen auf dem Expander.",
+              "This expander has different settings stored than the app currently shows.\n\nLoad from the expander?\n\nYes: your unsaved entries are discarded.\nNo: your entries stay. They replace the settings on the expander only when you save." },
+            { "Die Firmware auf diesem Expander kennt Servoweg, S.BUS, Richtung und Mitte noch nicht. Diese Eingaben wurden zurückgesetzt. Bitte zuerst Firmware 3.3 aufspielen.",
+              "The firmware on this expander does not support servo travel, S.BUS, direction and centre yet. These entries were reset. Please install firmware 3.3 first." },
+            { "\n\nWer im Sketch S.BUS oder einen anderen Servoweg eingestellt hatte, stellt das danach in der App wieder ein.",
+              "\n\nIf you had enabled S.BUS or changed the servo travel in the sketch, set it again in the app afterwards." },
             { "Neu laden",
               "Reload" },
             { "Werkseinstellung",
@@ -171,10 +177,6 @@ namespace RCExpanderConfigurator
               "Output" },
             { "Pin am Pro Micro",
               "Pro Micro pin" },
-            { "Kanal vom Sender",
-              "Transmitter channel" },
-            { "Live-Signal",
-              "Live signal" },
             { "Aus Datei laden",
               "Load from file" },
             { "In Datei sichern",
@@ -1163,6 +1165,8 @@ namespace RCExpanderConfigurator
         LinkState linkState = LinkState.Off;
         string firmware = "", linkPort = "";
         bool extended = true; // Expander kennt Servoweg, S.BUS, Richtung und Mitte (ab 3.3)
+        string boardConfig;   // zuletzt vom Expander gelesene oder dort gespeicherte Konfiguration
+        bool recheck;         // Vergleich nachholen, sobald die offene Frage beantwortet ist
         bool loading, dirty, flashing, asking, portListUpdating;
         int[] live = new int[20];
         string proto = "";
@@ -1746,7 +1750,8 @@ namespace RCExpanderConfigurator
             return true;
         }
 
-        // keepEdits: nur feststellen, was die Firmware kann, Eingaben nicht anfassen
+        // keepEdits: Es gibt ungespeicherte Eingaben. Sie bleiben nur ohne Rueckfrage,
+        // wenn auf dem Expander noch steht, was die App zuletzt dort gesehen hat.
         void ReadConfig(bool keepEdits)
         {
             link.Send("GET_CFG", delegate(string r)
@@ -1754,20 +1759,68 @@ namespace RCExpanderConfigurator
                 if (r == null) return; // Verbindungsstatus zeigt die Ursache
                 string[] p = r.Split('|');
                 bool full = p.Length >= 8;
-                if (keepEdits && p.Length >= 5)
+                string[] extra = full ? new string[] { p[5], p[6], p[7] } : null;
+                if (p.Length >= 5 && keepEdits && dirty)
                 {
-                    extended = full;
-                    UpdateRows();
-                    return;
+                    if (asking) { recheck = true; return; } // immer nur eine Frage auf einmal
+                    string stored = p[1] + "|" + p[2] + "|" + p[4] + (full ? "|" + string.Join("|", extra) : "");
+                    if (stored != boardConfig && stored != BuildConfig(full))
+                    {
+                        asking = true;
+                        bool load = MessageBox.Show(this, L.T("Auf diesem Expander sind andere Einstellungen gespeichert, als die App gerade zeigt.\n\nVom Expander laden?\n\nJa: Deine ungespeicherten Eingaben werden verworfen.\nNein: Deine Eingaben bleiben stehen. Erst beim Speichern ersetzen sie die Einstellungen auf dem Expander."), Text, MessageBoxButtons.YesNo,
+                            MessageBoxIcon.Question) == DialogResult.Yes;
+                        asking = false;
+                        if (linkState != LinkState.Connected) return; // beim naechsten Verbinden neu fragen
+                        if (load) keepEdits = false;
+                    }
+                    if (keepEdits)
+                    {
+                        boardConfig = stored;
+                        extended = full;
+                        bool dropped = !full && HasExtras();
+                        if (dropped) ResetExtras();
+                        dirty = BuildConfig(full) != stored;
+                        UpdateRows();
+                        if (dropped) Error(L.T("Die Firmware auf diesem Expander kennt Servoweg, S.BUS, Richtung und Mitte noch nicht. Diese Eingaben wurden zurückgesetzt. Bitte zuerst Firmware 3.3 aufspielen."));
+                        return;
+                    }
                 }
-                if (p.Length >= 5 && ShowConfig(p[1], p[2], p[4], full ? new string[] { p[5], p[6], p[7] } : null))
+                if (p.Length >= 5 && ShowConfig(p[1], p[2], p[4], extra))
                 {
                     extended = full;
                     dirty = false;
+                    boardConfig = BuildConfig(full);
                 }
                 else Error(L.F("Der Expander hat eine unlesbare Konfiguration geschickt:\n{0}", r));
                 UpdateRows();
             }, "CFG|");
+        }
+
+        // Servoweg, S.BUS und Richtung:Mitte so, wie sie gerade in der App stehen
+        string[] CurrentExtras()
+        {
+            string[] p = BuildConfig(true).Split('|');
+            return new string[] { p[3], p[4], p[5] };
+        }
+
+        bool HasExtras()
+        {
+            bool any = Value(cmbTravel) != 400 || Value(cmbSbus) != 0;
+            for (int i = 0; i < Rows; i++) any |= Value(rowDir[i]) != 0 || Value(rowTrim[i]) != 0;
+            return any;
+        }
+
+        void ResetExtras()
+        {
+            loading = true;
+            Select(cmbTravel, 400);
+            Select(cmbSbus, 0);
+            for (int i = 0; i < Rows; i++)
+            {
+                Select(rowDir[i], 0);
+                Select(rowTrim[i], 0);
+            }
+            loading = false;
         }
 
         void ReloadClicked()
@@ -1795,6 +1848,7 @@ namespace RCExpanderConfigurator
             {
                 if (r != null && r.StartsWith("OK"))
                 {
+                    boardConfig = sent;
                     dirty = BuildConfig(extended) != sent; // zwischenzeitlich weitergeklickt?
                     UpdateRows();
                     if (!dirty) Hint(L.T("Gespeichert. Die Belegung ist sofort aktiv."), Theme.Green);
@@ -1836,9 +1890,11 @@ namespace RCExpanderConfigurator
                     string head = lines.Length > 1 ? lines[0].Trim() : "";
                     string[] p = lines.Length > 1 ? lines[1].Trim().Split('|') : new string[0];
                     bool v1 = head == "RCE_CONFIG_1" && p.Length == 3, v2 = head == "RCE_CONFIG_2" && p.Length == 6;
+                    // Dateien von App 3.5 und aelter enthalten die neuen Werte nicht: die bleiben, wie sie sind.
                     // Aeltere Firmware kann die neuen Werte nicht speichern: weglassen und Bescheid sagen
                     bool skip = v2 && linkState == LinkState.Connected && !extended;
-                    if (!(v1 || v2) || !ShowConfig(p[0], p[1], p[2], v2 && !skip ? new string[] { p[3], p[4], p[5] } : null))
+                    if (!(v1 || v2) || !ShowConfig(p[0], p[1], p[2], 
+                        skip ? null : v2 ? new string[] { p[3], p[4], p[5] } : CurrentExtras()))
                     {
                         Error(L.T("Das ist keine gültige Expander-Konfiguration."));
                         return;
@@ -1871,7 +1927,7 @@ namespace RCExpanderConfigurator
         void OfferUpdate(string port, string old)
         {
             Offer(port, L.F("Auf dem Expander an {0} läuft eine ältere Firmware.\n\nAuf Version 3.3 aktualisieren? Die Belegung bleibt erhalten.", port) +
-                (old == FirmwareV30 ? L.T("\n\nBei Spektrum sind ±100 % danach 1100–1900 µs statt 1000–2000 µs. Das lässt sich in der App unter „Servoweg“ umstellen.") : ""));
+                (old == FirmwareV30 ? L.T("\n\nBei Spektrum sind ±100 % danach 1100–1900 µs statt 1000–2000 µs. Das lässt sich in der App unter „Servoweg“ umstellen.") : L.T("\n\nWer im Sketch S.BUS oder einen anderen Servoweg eingestellt hatte, stellt das danach in der App wieder ein.")));
         }
 
         // Fragt pro Gerät nur einmal, bis es abgezogen wird.
@@ -1885,7 +1941,13 @@ namespace RCExpanderConfigurator
             DialogResult answer = MessageBox.Show(this, text + "\n\n" + FlashChecklist, Text,
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
             asking = false;
-            if (answer != DialogResult.Yes) return;
+            if (answer != DialogResult.Yes)
+            {
+                if (recheck && linkState == LinkState.Connected) ReadConfig(true);
+                recheck = false;
+                return;
+            }
+            recheck = false;
             if (Array.IndexOf(Ports.List(), port) < 0) { Error(L.F("Das Gerät an {0} ist nicht mehr angesteckt.", port)); return; }
             ShowPage(false);
             FlashImage(port, null);
