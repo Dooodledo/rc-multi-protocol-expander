@@ -1,6 +1,6 @@
 # RC Multi-Protocol Expander
 
-[Deutsch](README.de.md)
+[Deutsch](README.de.md) · [Troubleshooting](TROUBLESHOOTING.md)
 
 > **Made with AI.** Firmware, Windows app and documentation were largely written by AI (mainly Claude by Anthropic). I built the hardware and tested it with my own setup. Expect mistakes and check everything yourself before you rely on it.
 
@@ -45,6 +45,10 @@ The other standard protocols only need signal to RX1 and a common ground. Parts 
 3. Disconnect the red + wire, remove the propeller and plug in the Pro Micro.
 4. If the firmware is missing or old, the app offers to install it.
 5. Set outputs and channels, then click **Save to expander**.
+
+Servo cuts out, no signal, installation fails? See [Troubleshooting](TROUBLESHOOTING.md).
+
+> **Soldering tip:** clean flux off the header pins with isopropyl alcohol. It insulates and causes intermittent contact.
 
 ## Default settings
 

@@ -1,6 +1,6 @@
 # RC Multi-Protokoll-Expander
 
-[English](README.md)
+[English](README.md) · [Fehlersuche](TROUBLESHOOTING.de.md)
 
 > **Mit KI erstellt.** Firmware, Windows-App und Dokumentation wurden größtenteils von KI geschrieben (vor allem Claude von Anthropic). Die Hardware habe ich selbst gebaut und mit meinem Aufbau getestet. Rechne mit Fehlern und prüfe alles selbst, bevor du dich darauf verlässt.
 
@@ -45,6 +45,10 @@ Der schwarze Ring der Diode zeigt zu TX0. Die anderen Standardprotokolle brauche
 3. Rote Plus-Leitung trennen, Propeller abnehmen, Pro Micro anstecken.
 4. Fehlt die Firmware oder ist sie alt, bietet die App das Aufspielen an.
 5. Ausgänge und Kanäle einstellen und auf **Auf Expander speichern** klicken.
+
+Servo setzt aus, kein Signal, Aufspielen klappt nicht? Siehe [Fehlersuche](TROUBLESHOOTING.de.md).
+
+> **Löt-Tipp:** Flussmittel mit Isopropanol von den Stiften entfernen. Es isoliert und verursacht Wackelkontakte.
 
 ## Werkseinstellung
 
