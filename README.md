@@ -17,14 +17,16 @@ Turns the serial bus of an RC receiver into 1 to 12 servo PWM outputs, using an 
 - Detects the protocol automatically: Spektrum SRXL2, Graupner SUMD, Multiplex SRXL, Jeti EX Bus. Futaba S.BUS / S.BUS2 can be switched on in the app and needs an inverter.
 - Up to 12 outputs, each mapped to any of 20 channels
 - Outputs stay silent until their channel has been received
-- Direction, centre and servo travel adjustable
-- Failsafe: hold the last position or move to 1500 µs
+- Direction, centre, end points and servo travel adjustable
+- Failsafe for every output: hold, centre or a position of your choice
+- Test mode: move the servos from the app without a receiver
+- Watchdog restarts the chip if the firmware ever hangs
 - Windows app in English and German with live display
 - The app installs the firmware itself, no Arduino IDE needed
 
 ## Safety
 
-> **Status: experimental.** Firmware installation and basic operation of the previous version (app 3.5, firmware 3.2) were tested on real hardware with a Spektrum receiver (SRXL2). SUMD, Multiplex SRXL, Jeti EX Bus and S.BUS were only tested in simulation. Test everything on the ground, without a propeller, before you fly.
+> **Status: experimental.** Firmware installation and basic operation of an earlier version (app 3.5, firmware 3.2) were tested on real hardware with a Spektrum receiver (SRXL2). SUMD, Multiplex SRXL, Jeti EX Bus and S.BUS were only tested in simulation. Test everything on the ground, without a propeller, before you fly.
 
 - **Keep the motor controller on the receiver, not on the expander.** "Hold" keeps the last throttle, and 1500 µs is half throttle on most ESCs.
 - **Disconnect the red + wire** between receiver/BEC and Pro Micro while USB is connected.
@@ -39,7 +41,7 @@ You use this project at your own risk.
 
 ![SRXL2 wiring with BAT43 diode](docs/images/wiring-srxl2.png)
 
-The other standard protocols only need signal to RX1 and a common ground. Parts list, pin table, S.BUS inverter and troubleshooting are in the [build guide (PDF)](docs/RC_Multi-Protocol_Expander_Guide_v3.3.pdf).
+The other standard protocols only need signal to RX1 and a common ground. Parts list, pin table, S.BUS inverter and troubleshooting are in the [build guide (PDF)](docs/RC_Multi-Protocol_Expander_Guide_v3.4.pdf).
 
 ## Getting started
 
@@ -52,6 +54,17 @@ The other standard protocols only need signal to RX1 and a common ground. Parts 
 Servo cuts out, no signal, installation fails? See [Troubleshooting](TROUBLESHOOTING.md).
 
 > **Soldering tip:** clean flux off the header pins with isopropyl alcohol. It insulates and causes intermittent contact.
+
+## Testing servos without a receiver
+
+![Test page of the app](docs/images/test-en.png)
+
+1. Remove the propeller. Disconnect the red + wire to the Pro Micro. The servos need power from the BEC and a common ground.
+2. Unplug the receiver signal wire from the expander. The test does not run while a receiver signal is present.
+3. Open **End points and test** and click **Start test**. A servo moves only after you touch its slider. It goes to its centre first, then slowly to the slider position.
+4. With **Min**, **Max** and **FS** you store the current position as an end point or failsafe position. Then click **Save to expander**.
+
+The slider can go beyond the end points, so move it carefully near the mechanical limit. The test stops when you leave the page, or after about 1 second without the app.
 
 ## Default settings
 
@@ -67,10 +80,12 @@ Pins 18–21 (A0–A3) can be used as well.
 | Setting | Meaning |
 |---|---|
 | Active outputs, pins, channels | Which receiver channel goes to which pin |
-| On signal loss | Hold the last position or move to the centre |
+| On signal loss / Failsafe | For all outputs together or per output: hold, centre or a fixed pulse |
 | Servo travel (Spektrum) | 1100–1900 µs or 1000–2000 µs at ±100 % |
-| Futaba S.BUS | Off by default. Needs the [inverter](docs/RC_Multi-Protocol_Expander_Guide_v3.3.pdf) |
+| Futaba S.BUS | Off by default. Needs the [inverter](docs/RC_Multi-Protocol_Expander_Guide_v3.4.pdf) |
 | Direction, centre | Reverse an output, shift its centre by up to ±200 µs |
+| Shortest / longest pulse | End points per output. Full stick (±100 %) lands exactly there, nothing goes beyond. "Standard" passes the signal through |
+| Arrange pins | Puts the pins in the order they have on the board |
 
 You do not need to edit any code. Developers find the sketch in `Multi_RC_Expander/` and the build notes in [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -80,7 +95,7 @@ You do not need to edit any code. Developers find the sketch in `Multi_RC_Expand
 |---|---|
 | `Multi_RC_Expander/` | Arduino sketch |
 | `RC_Expander_Configurator_Win/` | Windows app (C#) |
-| `Multi_RC_Expander_v3.3.hex` | Compiled firmware, built into the app |
+| `Multi_RC_Expander_v3.4.hex` | Compiled firmware, built into the app |
 | `docs/` | Build guide and images |
 
 ## Third-party code

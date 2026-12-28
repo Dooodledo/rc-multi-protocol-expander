@@ -29,7 +29,7 @@ jobs:
           arduino-cli compile -b arduino:avr:leonardo --output-dir build Multi_RC_Expander
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           New-Item -ItemType Directory dist | Out-Null
-          Copy-Item build/Multi_RC_Expander.ino.hex dist/Multi_RC_Expander_v3.3.hex
+          Copy-Item build/Multi_RC_Expander.ino.hex dist/Multi_RC_Expander_v3.4.hex
 
       # Same compiler that Build_EXE.bat uses on every Windows PC
       - name: Compile app
@@ -39,7 +39,7 @@ jobs:
           & $csc /nologo /codepage:65001 /target:winexe /optimize+ `
             "/win32icon:RC_Expander_Configurator_Win\app.ico" `
             "/resource:RC_Expander_Configurator_Win\app.ico,app.ico" `
-            "/resource:dist\Multi_RC_Expander_v3.3.hex,firmware.hex" `
+            "/resource:dist\Multi_RC_Expander_v3.4.hex,firmware.hex" `
             "/out:dist\RC_Expander_Configurator.exe" `
             /reference:System.dll /reference:System.Core.dll `
             /reference:System.Drawing.dll /reference:System.Windows.Forms.dll `

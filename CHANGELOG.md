@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.8 (app), firmware 3.4
+
+- Failsafe for every output: hold, centre or a fixed position
+- End points (shortest and longest pulse) for every output
+- Test page: move the servos without a receiver, one by one or all together, and store positions as end point or failsafe
+- "Arrange pins" sets the pins in the order they have on the board
+- Watchdog: if the firmware hangs for half a second, the chip restarts by itself and the servos return to their last position
+- Stored settings are read again if the supply is weak at power-up, and never overwritten because of a bad read
+- App shows when the receiver reports a lost signal
+- Saving interrupts the servo signals for a shorter time
+- Settings of firmware 3.0 to 3.3 are taken over. Going back to an older firmware resets the board to factory settings
+
 ## 3.7 (app), firmware 3.3
 
 - New logo, also used as the icon of the app file, window and taskbar

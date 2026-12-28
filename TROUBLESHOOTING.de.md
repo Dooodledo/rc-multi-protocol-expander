@@ -53,12 +53,33 @@ Das ist normal. Man misst durch die angeschlossene Elektronik hindurch. Ein **Ku
 
 Meist bricht die Versorgung ein und der Pro Micro startet neu. BEC, Kabelquerschnitt und Masse prüfen. VCC sollte unter Last bei etwa 4,5 V oder mehr bleiben. Sehr kurze Einbrüche zeigt ein Messgerät nicht an.
 
+Geht **etwa 8 Sekunden lang gar nichts** und danach alles wieder, hat ein Spannungseinbruch den Chip zurückgesetzt und der Bootloader auf ein Update gewartet. Das kann der Watchdog der Firmware nicht verhindern, nur eine bessere Versorgung: stärkeres BEC, kurze dicke Kabel und ein Elko (zum Beispiel 470 µF, 16 V, Polung beachten) zwischen RAW oder VCC und GND direkt am Pro Micro.
+
 </details>
 
 <details>
 <summary><b>Servoweg ist nach dem Update kleiner</b></summary>
 
-Seit Firmware 3.2 ergeben ±100 % bei SRXL2 1100–1900 µs statt 1000–2000 µs. Wer Servoweg oder S.BUS im Sketch geändert hatte, stellt das nach dem Update auf 3.3 in der App neu ein. Für den alten Weg in der App (ab 3.6) unter **Servoweg** auf **1000–2000 µs** stellen und speichern.
+Seit Firmware 3.2 ergeben ±100 % bei SRXL2 1100–1900 µs statt 1000–2000 µs. Wer Servoweg oder S.BUS im Sketch geändert hatte, stellt das nach dem Update in der App neu ein. Für den alten Weg in der App (ab 3.6) unter **Servoweg** auf **1000–2000 µs** stellen und speichern.
+
+</details>
+
+<details>
+<summary><b>Liegt es am Servo, an der Verdrahtung oder am Empfänger?</b></summary>
+
+Nutze den Test in der App (**Endpunkte und Test**). Er bewegt die Servos ohne Empfänger.
+
+- Servo bewegt sich im Test: Verdrahtung und Ausgang sind in Ordnung. Empfänger, Kanal und Diode prüfen.
+- Servo bewegt sich nicht: Strom vom BEC, gemeinsame Masse, Pin und Lötstelle prüfen.
+
+</details>
+
+<details>
+<summary><b>Test lässt sich nicht starten</b></summary>
+
+- Signalleitung des Empfängers abziehen. Der Test läuft nie gegen einen Empfänger.
+- Geänderte Pins zuerst speichern.
+- Der Expander braucht Firmware 3.4 oder neuer.
 
 </details>
 

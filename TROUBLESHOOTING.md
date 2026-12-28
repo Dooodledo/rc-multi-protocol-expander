@@ -53,12 +53,33 @@ This is normal. You are measuring through the connected electronics. A **short c
 
 Usually the supply voltage drops and the Pro Micro restarts. Check BEC, wire gauge and ground. VCC should stay at about 4.5 V or more under load. A multimeter does not show very short dips.
 
+If **everything is dead for about 8 seconds** and then works again, a voltage dip has reset the chip and the bootloader was waiting for an upload. The watchdog in the firmware cannot prevent this, only a better supply can: a stronger BEC, short thick wires, and a capacitor (for example 470 µF, 16 V, mind the polarity) between RAW or VCC and GND close to the Pro Micro.
+
 </details>
 
 <details>
 <summary><b>Servo travel is smaller after the update</b></summary>
 
-Since firmware 3.2, ±100 % on SRXL2 gives 1100–1900 µs instead of 1000–2000 µs. If you had changed the travel or S.BUS in the sketch, set it again in the app after updating to 3.3. For the old travel, choose **1000–2000 µs** under **Servo travel** in the app (3.6 or newer) and save.
+Since firmware 3.2, ±100 % on SRXL2 gives 1100–1900 µs instead of 1000–2000 µs. If you had changed the travel or S.BUS in the sketch, set it again in the app after the update. For the old travel, choose **1000–2000 µs** under **Servo travel** in the app (3.6 or newer) and save.
+
+</details>
+
+<details>
+<summary><b>Is it the servo, the wiring or the receiver?</b></summary>
+
+Use the test in the app (**End points and test**). It moves the servos without a receiver.
+
+- Servo moves in the test: wiring and output are fine. Look at the receiver, the channel and the diode.
+- Servo does not move: check BEC power, common ground, the pin and the solder joint.
+
+</details>
+
+<details>
+<summary><b>Test cannot be started</b></summary>
+
+- Unplug the receiver signal wire. The test never runs against a receiver.
+- Save changed pins first.
+- The expander needs firmware 3.4 or newer.
 
 </details>
 

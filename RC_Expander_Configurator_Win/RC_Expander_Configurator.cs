@@ -1,4 +1,4 @@
-﻿// RC Expander Configurator v3.7 (enthaelt Firmware v3.3)
+﻿// RC Expander Configurator v3.8 (enthaelt Firmware v3.4)
 // Laeuft mit .NET Framework 4.x und dem in Windows enthaltenen C#-Compiler (C# 5).
 using System;
 using System.Collections.Generic;
@@ -157,16 +157,76 @@ namespace RCExpanderConfigurator
               "Channel" },
             { "Signal vom Empfänger",
               "Signal from receiver" },
-            { "Servoweg, S.BUS, Richtung und Mitte brauchen Firmware 3.3. Sie gibt es unter „Firmware“.",
-              "Servo travel, S.BUS, direction and centre need firmware 3.3, available under “Firmware”." },
-            { "Diese Datei enthält auch Servoweg, S.BUS, Richtung und Mitte. Die Firmware auf dem Expander kennt das noch nicht, deshalb wurde nur die Belegung übernommen.",
-              "This file also contains servo travel, S.BUS, direction and centre. The firmware on the expander does not support these yet, so only pins, channels and failsafe were loaded." },
+            { "Einige Einstellungen und der Test brauchen Firmware 3.4. Sie gibt es unter „Firmware“.",
+              "Some settings and the test need firmware 3.4, available under “Firmware”." },
+            { "Die Firmware auf dem Expander ist älter und kennt nicht alle Einstellungen aus dieser Datei. Diese wurden weggelassen. Bitte „Bei Signalverlust“ prüfen.",
+              "The firmware on the expander is older and does not support all settings in this file. These were left out. Please check “On signal loss”." },
             { "Auf diesem Expander sind andere Einstellungen gespeichert, als die App gerade zeigt.\n\nVom Expander laden?\n\nJa: Deine ungespeicherten Eingaben werden verworfen.\nNein: Deine Eingaben bleiben stehen. Erst beim Speichern ersetzen sie die Einstellungen auf dem Expander.",
               "This expander has different settings stored than the app currently shows.\n\nLoad from the expander?\n\nYes: your unsaved entries are discarded.\nNo: your entries stay. They replace the settings on the expander only when you save." },
-            { "Die Firmware auf diesem Expander kennt Servoweg, S.BUS, Richtung und Mitte noch nicht. Diese Eingaben wurden zurückgesetzt. Bitte zuerst Firmware 3.3 aufspielen.",
-              "The firmware on this expander does not support servo travel, S.BUS, direction and centre yet. These entries were reset. Please install firmware 3.3 first." },
+            { "Die Firmware auf diesem Expander ist älter und kann nicht alle Einstellungen speichern. Was sie nicht kennt, wurde zurückgesetzt. Bitte zuerst Firmware 3.4 aufspielen.",
+              "The firmware on this expander is older and cannot store all settings. What it does not support was reset. Please install firmware 3.4 first." },
             { "\n\nWer im Sketch S.BUS oder einen anderen Servoweg eingestellt hatte, stellt das danach in der App wieder ein.",
               "\n\nIf you had enabled S.BUS or changed the servo travel in the sketch, set it again in the app afterwards." },
+            { "Je Ausgang verschieden",
+              "Different per output" },
+            { "Endpunkte und Test",
+              "End points and test" },
+            { "Kleinster Impuls",
+              "Shortest pulse" },
+            { "Größter Impuls",
+              "Longest pulse" },
+            { "Test (langsam)",
+              "Test (slow)" },
+            { "Übernehmen als",
+              "Use as" },
+            { "Standard",
+              "Standard" },
+            { "Halten",
+              "Hold" },
+            { "Failsafe",
+              "Failsafe" },
+            { "Test starten",
+              "Start test" },
+            { "Test stoppen",
+              "Stop test" },
+            { "Alle auf Mitte",
+              "All to centre" },
+            { "Alle langsam bewegen",
+              "Move all slowly" },
+            { "Bewegung anhalten",
+              "Stop moving" },
+            { "Zum Testen den Expander per USB anschließen.",
+              "Connect the expander by USB to test." },
+            { "Der Test braucht Firmware 3.4. Sie gibt es unter „Firmware“.",
+              "The test needs firmware 3.4, available under “Firmware”." },
+            { "Der Empfänger sendet gerade. Zum Testen seine Signalleitung vom Expander abziehen.",
+              "The receiver is sending. To test, unplug its signal wire from the expander." },
+            { "Pins oder Anzahl sind geändert. Erst speichern, dann testen.",
+              "Pins or output count have changed. Save first, then test." },
+            { "Bewegt die Servos ohne Empfänger. Vorher den Propeller abnehmen.",
+              "Moves the servos without a receiver. Remove the propeller first." },
+            { "Test läuft. Regler ziehen, der Servo fährt langsam hin.",
+              "Test running. Drag a slider, the servo follows slowly." },
+            { "Test läuft",
+              "Test running" },
+            { "Signalverlust, Failsafe ist aktiv",
+              "Signal lost, failsafe is active" },
+            { "Der Test wurde beendet, weil ein Empfängersignal da ist.",
+              "The test was stopped because a receiver signal is present." },
+            { "Der Test konnte nicht laufen: {0}",
+              "The test could not run: {0}" },
+            { "Die Servos bewegen sich gleich ohne Sender.\n\nVorher prüfen:\n•  Propeller abgenommen\n•  Motorregler steckt am Empfänger, nicht am Expander\n•  Rote Plus-Leitung zum Pro Micro getrennt, Masse verbunden\n•  Servos haben Strom vom BEC\n\nEin Servo bewegt sich erst, wenn du seinen Regler anfasst. Er fährt dann zuerst auf die Mitte.",
+              "The servos are about to move without the transmitter.\n\nCheck first:\n•  Propeller is removed\n•  Motor controller is on the receiver, not on the expander\n•  Red + wire to the Pro Micro is disconnected, ground is connected\n•  Servos are powered by the BEC\n\nA servo only moves once you touch its slider. It goes to its centre first." },
+            { "Min muss unter und Max über der Mitte des Ausgangs liegen.",
+              "Min must be below and Max above the centre of the output." },
+            { "Pins ordnen …",
+              "Arrange pins …" },
+            { "Seite mit Pin 2 zuerst: 2 bis 9, dann 10, 16, 14, 15",
+              "Side with pin 2 first: 2 to 9, then 10, 16, 14, 15" },
+            { "Seite mit Pin 10 zuerst: 10, 16, 14, 15, dann 2 bis 9",
+              "Side with pin 10 first: 10, 16, 14, 15, then 2 to 9" },
+            { "Nach Nummer: 2 bis 10, dann 14, 15, 16",
+              "By number: 2 to 10, then 14, 15, 16" },
             { "Neu laden",
               "Reload" },
             { "Werkseinstellung",
@@ -183,8 +243,8 @@ namespace RCExpanderConfigurator
               "Save to file" },
             { "Auswählen",
               "Browse" },
-            { "Expander-Firmware 3.3 aufspielen",
-              "Install expander firmware 3.3" },
+            { "Expander-Firmware 3.4 aufspielen",
+              "Install expander firmware 3.4" },
             { "Ist in der App enthalten, die Arduino IDE wird nicht gebraucht. Die gespeicherte Belegung bleibt erhalten.",
               "Included in this app, no Arduino IDE needed. Your saved configuration is kept." },
             { "Jetzt aufspielen",
@@ -203,8 +263,8 @@ namespace RCExpanderConfigurator
               "A pin is used twice. Every active output needs its own pin." },
             { "Geändert, aber noch nicht auf dem Expander gespeichert.",
               "Changed, but not yet saved to the expander." },
-            { "Auf dem Expander läuft eine andere Firmware ({0}). Version 3.3 gibt es unter „Firmware“.",
-              "The expander runs a different firmware ({0}). Version 3.3 is available under “Firmware”." },
+            { "Auf dem Expander läuft eine andere Firmware ({0}). Version 3.4 gibt es unter „Firmware“.",
+              "The expander runs a different firmware ({0}). Version 3.4 is available under “Firmware”." },
             { "Verbinden",
               "Connect" },
             { "Trennen",
@@ -239,8 +299,8 @@ namespace RCExpanderConfigurator
               "The expander sent an unreadable configuration:\n{0}" },
             { "Ungespeicherte Änderungen verwerfen und vom Expander neu laden?",
               "Discard unsaved changes and reload from the expander?" },
-            { "Auf Werkseinstellung zurücksetzen?\n\n5 Ausgänge, Pin 2–6 auf Kanal 9–13, letzte Position halten. Servoweg, S.BUS, Richtung und Mitte ebenfalls.\nDas gilt sofort auf dem Expander.",
-              "Reset to factory settings?\n\n5 outputs, pins 2–6 on channels 9–13, hold last position. Also servo travel, S.BUS, direction and centre.\nThis takes effect on the expander immediately." },
+            { "Auf Werkseinstellung zurücksetzen?\n\n5 Ausgänge, Pin 2–6 auf Kanal 9–13, letzte Position halten. Alles andere auf Standard.\nDas gilt sofort auf dem Expander.",
+              "Reset to factory settings?\n\n5 outputs, pins 2–6 on channels 9–13, hold last position. Everything else to standard.\nThis takes effect on the expander immediately." },
             { "Zurücksetzen hat nicht geklappt: {0}",
               "Reset failed: {0}" },
             { "Gespeichert. Die Belegung ist sofort aktiv.",
@@ -261,12 +321,12 @@ namespace RCExpanderConfigurator
               "This is not a valid expander configuration." },
             { "Vorher prüfen:\n•  Pro Micro in der Version 5 V / 16 MHz (nicht 3,3 V)\n•  Rote Plus-Leitung zum Pro Micro getrennt\n•  Propeller abgenommen",
               "Check first:\n•  Pro Micro is the 5 V / 16 MHz version (not 3.3 V)\n•  Red + wire to the Pro Micro is disconnected\n•  Propeller is removed" },
-            { "Auf {0} steckt ein Pro Micro ohne Programm.\n\nExpander-Firmware 3.3 jetzt aufspielen?",
-              "There is a Pro Micro without a program on {0}.\n\nInstall expander firmware 3.3 now?" },
-            { "Auf {0} steckt ein Arduino (ATmega32U4), auf dem die Expander-Firmware nicht läuft.\n\nExpander-Firmware 3.3 jetzt aufspielen? Das Programm, das dort jetzt läuft, wird überschrieben.",
-              "The Arduino (ATmega32U4) on {0} is not running the expander firmware.\n\nInstall expander firmware 3.3 now? The program running there will be overwritten." },
-            { "Auf dem Expander an {0} läuft eine ältere Firmware.\n\nAuf Version 3.3 aktualisieren? Die Belegung bleibt erhalten.",
-              "The expander on {0} runs an older firmware.\n\nUpdate to version 3.3? Your configuration is kept." },
+            { "Auf {0} steckt ein Pro Micro ohne Programm.\n\nExpander-Firmware 3.4 jetzt aufspielen?",
+              "There is a Pro Micro without a program on {0}.\n\nInstall expander firmware 3.4 now?" },
+            { "Auf {0} steckt ein Arduino (ATmega32U4), auf dem die Expander-Firmware nicht läuft.\n\nExpander-Firmware 3.4 jetzt aufspielen? Das Programm, das dort jetzt läuft, wird überschrieben.",
+              "The Arduino (ATmega32U4) on {0} is not running the expander firmware.\n\nInstall expander firmware 3.4 now? The program running there will be overwritten." },
+            { "Auf dem Expander an {0} läuft eine ältere Firmware.\n\nAuf Version 3.4 aktualisieren? Die Belegung bleibt erhalten.",
+              "The expander on {0} runs an older firmware.\n\nUpdate to version 3.4? Your configuration is kept." },
             { "\n\nBei Spektrum sind ±100 % danach 1100–1900 µs statt 1000–2000 µs. Das lässt sich in der App unter „Servoweg“ umstellen.",
               "\n\nWith Spektrum, ±100 % is then 1100–1900 µs instead of 1000–2000 µs. You can change this in the app under “Servo travel”." },
             { "Das Gerät an {0} ist nicht mehr angesteckt.",
@@ -275,8 +335,8 @@ namespace RCExpanderConfigurator
               "No single Pro Micro found. Plug it in or choose the port at the top." },
             { "{0} auf {1} aufspielen? Das vorhandene Programm wird überschrieben.\n\n{2}",
               "Install {0} on {1}? The existing program will be overwritten.\n\n{2}" },
-            { "Expander-Firmware 3.3",
-              "expander firmware 3.3" },
+            { "Expander-Firmware 3.4",
+              "expander firmware 3.4" },
             { "In dieser App fehlt die Firmware. Bitte mit Build_EXE.bat neu erstellen.",
               "The firmware is missing from this app. Please rebuild it with Build_EXE.bat." },
             { "Der Bootloader hat sich nicht gemeldet, es wurde nichts verändert. Nochmal starten und dabei RST zweimal kurz mit GND verbinden.",
@@ -358,6 +418,7 @@ namespace RCExpanderConfigurator
         string statePort = "";
         volatile bool stop;
         volatile bool retry;
+        bool testSent;                          // Expander ist im Testbetrieb
 
         public volatile bool Enabled = true;    // soll verbunden sein
         public volatile bool Paused;            // Port wird zum Flashen gebraucht
@@ -365,7 +426,10 @@ namespace RCExpanderConfigurator
         public volatile string WantedPort;      // null = automatisch suchen
 
         public event Action<LinkState, string, string> StateChanged; // Zustand, Port, Firmware
-        public event Action<string, int[]> LiveReceived;             // Protokoll, 20 Werte
+        public volatile string TestCommand;     // wird laufend geschickt, solange der Test laeuft
+
+        public event Action<string, int[], int> LiveReceived;        // Protokoll, 20 Werte, 1 = Failsafe
+        public event Action<string> TestRefused;                     // Antwort des Expanders
         public event Action<string, bool> FirmwareMissing;           // Port, true = gar kein Programm
 
         public DeviceLink(Control ui)
@@ -464,6 +528,28 @@ namespace RCExpanderConfigurator
                         finally { Finish(r, answer); }
                         sinceTraffic.Restart();
                         if (answer == null && ++timeouts >= MaxTimeouts) Lost();
+                        continue;
+                    }
+
+                    string test = TestCommand;
+                    if (test != null || testSent)
+                    {
+                        if (test != null && sinceTraffic.ElapsedMilliseconds < LivePeriodMs) { Thread.Sleep(5); continue; }
+                        sinceTraffic.Restart();
+                        testSent = test != null;
+                        string ok = Transact(test ?? "TEST|OFF", 300, "OK|TEST", "ERR|");
+                        if (ok == null)
+                        {
+                            if (++timeouts >= MaxTimeouts) Lost();
+                            continue;
+                        }
+                        timeouts = 0;
+                        if (test != null && !ok.StartsWith("OK"))
+                        {
+                            testSent = false;
+                            TestCommand = null;
+                            Post(delegate { if (TestRefused != null) TestRefused(ok); });
+                        }
                         continue;
                     }
 
@@ -628,6 +714,12 @@ namespace RCExpanderConfigurator
             port = null;
             portName = null;
             if (p == null) return;
+            if (testSent)
+            {
+                // Sonst liefe der Test noch eine Sekunde weiter
+                testSent = false;
+                try { p.Write("TEST|OFF\n"); Thread.Sleep(30); } catch (Exception) { }
+            }
             try { p.Close(); } catch (Exception) { }
             try { p.Dispose(); } catch (Exception) { }
         }
@@ -659,7 +751,8 @@ namespace RCExpanderConfigurator
             int[] us = new int[20];
             for (int i = 0; i < 20; i++) if (!int.TryParse(v[i], out us[i])) return;
             string proto = parts[1];
-            Post(delegate { if (LiveReceived != null) LiveReceived(proto, us); });
+            int state = parts.Length > 3 && parts[3] == "1" ? 1 : 0;
+            Post(delegate { if (LiveReceived != null) LiveReceived(proto, us, state); });
         }
     }
 
@@ -1024,6 +1117,94 @@ namespace RCExpanderConfigurator
         }
     }
 
+    // Regler fuer den Test. Value ist das Ziel, Current der gerade gesendete Impuls.
+    class TestSlider : Control
+    {
+        public const int Step = 5;
+        int target, current, low = LiveBar.MinUs, high = LiveBar.MaxUs;
+        public event EventHandler Moved;    // nur bei Bedienung durch den Nutzer
+
+        public TestSlider()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.Selectable |
+                     ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+        }
+
+        public int Value { get { return target; } set { if (target != value) { target = value; Invalidate(); } } }
+        public int Current { get { return current; } set { if (current != value) { current = value; Invalidate(); } } }
+
+        public void SetRange(int lo, int hi)
+        {
+            if (lo == low && hi == high) return;
+            low = lo;
+            high = hi;
+            Invalidate();
+        }
+
+        float X(int v) { return 6 + (Width - 13) * (v - LiveBar.MinUs) / (float)(LiveBar.MaxUs - LiveBar.MinUs); }
+
+        void Pick(int v)
+        {
+            v = Math.Max(LiveBar.MinUs, Math.Min(LiveBar.MaxUs, v));
+            Value = v;
+            if (Moved != null) Moved(this, EventArgs.Empty);
+        }
+
+        void PickAt(int x)
+        {
+            float us = LiveBar.MinUs + (x - 6) * (LiveBar.MaxUs - LiveBar.MinUs) / (float)Math.Max(1, Width - 13);
+            Pick((int)Math.Round(us / Step) * Step);
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (e.Button != MouseButtons.Left) return;
+            Focus();
+            PickAt(e.X);
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            if (e.Button == MouseButtons.Left && Focused && Capture) PickAt(e.X);
+        }
+
+        protected override bool IsInputKey(Keys k) { return k == Keys.Left || k == Keys.Right || base.IsInputKey(k); }
+
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (e.KeyCode == Keys.Left) Pick((target > 0 ? target : 1500) - Step);
+            if (e.KeyCode == Keys.Right) Pick((target > 0 ? target : 1500) + Step);
+        }
+
+        protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
+        protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
+        protected override void OnEnabledChanged(EventArgs e) { base.OnEnabledChanged(e); Invalidate(); }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(Parent.BackColor);
+            int h = Math.Max(6, Height / 3), y = (Height - h) / 2;
+            using (SolidBrush b = new SolidBrush(Enabled ? Theme.Input : Color.FromArgb(33, 39, 50))) g.FillRectangle(b, 6, y, Width - 12, h);
+            // Bereich zwischen den Endpunkten
+            using (SolidBrush b = new SolidBrush(Enabled ? Theme.Line : Theme.Input)) g.FillRectangle(b, X(low), y, X(high) - X(low), h);
+            using (Pen p = new Pen(Theme.Dim)) g.DrawLine(p, X(1500), y - 2, X(1500), y + h + 1);
+            if (current > 0)
+                using (SolidBrush b = new SolidBrush(Theme.BlueBar))
+                    g.FillRectangle(b, Math.Min(X(1500), X(current)), y, Math.Abs(X(current) - X(1500)), h);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            float r = Height / 2f - 2, x = X(target > 0 ? target : 1500);
+            x = Math.Max(r, Math.Min(Width - 1 - r, x));
+            using (SolidBrush b = new SolidBrush(!Enabled ? Theme.Dim : target > 0 ? Color.White : Theme.Muted))
+                g.FillEllipse(b, x - r + 1, Height / 2f - r + 1, 2 * r - 2, 2 * r - 2);
+            if (Focused)
+                using (Pen p = new Pen(Theme.BlueBar, 1.6f)) g.DrawEllipse(p, x - r, Height / 2f - r, 2 * r, 2 * r);
+        }
+    }
+
     class DarkCombo : ComboBox
     {
         bool warn;
@@ -1090,6 +1271,20 @@ namespace RCExpanderConfigurator
         }
     }
 
+    // Schmaler Knopf: Windows laesst den Text sonst weg, wenn der Rand zu breit ist.
+    class SmallButton : FlatButton
+    {
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (!Enabled) { base.OnPaint(e); return; }
+            bool hover = ClientRectangle.Contains(PointToClient(MousePosition));
+            e.Graphics.Clear(hover ? FlatAppearance.MouseOverBackColor : BackColor);
+            if (Focused) using (Pen p = new Pen(Theme.BlueBar)) e.Graphics.DrawRectangle(p, 0, 0, Width - 1, Height - 1);
+            TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, ForeColor,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
+        }
+    }
+
     class ProgressLine : Control
     {
         int percent;
@@ -1138,9 +1333,10 @@ namespace RCExpanderConfigurator
     {
         const int Rows = 12;
         const string AutoPort = "Automatisch";
-        const string CurrentFirmware = "RCE_V3.3";
+        const string CurrentFirmware = "RCE_V3.4";
         const string FirmwareV30 = "RCE_V2"; // so melden sich alle Staende bis v3.0
         const string FirmwareV32 = "RCE_V3.2";
+        const string FirmwareV33 = "RCE_V3.3";
         static readonly int[] DefaultPins = { 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 15, 16 };
 
         readonly DeviceLink link;
@@ -1149,13 +1345,23 @@ namespace RCExpanderConfigurator
         StatusDot dot;
         Label lblStatus, lblSignal, lblHint;
         DarkCombo cmbPort, cmbCount, cmbFailsafe, cmbTravel, cmbSbus;
-        Button btnConnect, btnNavOut, btnNavFw, btnSave, btnReload, btnDefaults;
-        Panel pageOut, pageFw;
+        Button btnConnect, btnNavOut, btnNavTest, btnNavFw, btnSave, btnReload, btnDefaults;
+        Panel pageOut, pageTest, pageFw, pageFoot;
         readonly Panel[] rowPanel = new Panel[Rows];
         readonly Label[] rowName = new Label[Rows], rowUs = new Label[Rows];
         readonly DarkCombo[] rowPin = new DarkCombo[Rows], rowCh = new DarkCombo[Rows];
         readonly DarkCombo[] rowDir = new DarkCombo[Rows], rowTrim = new DarkCombo[Rows];
         readonly LiveBar[] rowBar = new LiveBar[Rows];
+        // Seite "Endpunkte und Test"
+        readonly Label[] testName = new Label[Rows], testUs = new Label[Rows];
+        readonly DarkCombo[] rowMin = new DarkCombo[Rows], rowMax = new DarkCombo[Rows], rowFs = new DarkCombo[Rows];
+        readonly TestSlider[] slider = new TestSlider[Rows];
+        readonly Button[] useMin = new Button[Rows], useMax = new Button[Rows], useFs = new Button[Rows];
+        readonly System.Windows.Forms.Timer testTimer = new System.Windows.Forms.Timer();
+        Button btnTest, btnCentre, btnSweep;
+        Label lblTest;
+        bool testing, sweeping, testConfirmed;
+        double sweepPhase;
         TextBox txtSketch, txtCli, txtLog;
         Button btnFlash, btnFlashFile, btnFlashSketch;
         ProgressLine progress;
@@ -1164,12 +1370,15 @@ namespace RCExpanderConfigurator
 
         LinkState linkState = LinkState.Off;
         string firmware = "", linkPort = "";
-        bool extended = true; // Expander kennt Servoweg, S.BUS, Richtung und Mitte (ab 3.3)
+        // Was der Expander kennt: 0 = nur Belegung (bis 3.2), 1 = dazu Servoweg, S.BUS,
+        // Richtung und Mitte (3.3), 2 = dazu Endpunkte, Failsafe je Ausgang und Test (3.4)
+        int level = 2;
         string boardConfig;   // zuletzt vom Expander gelesene oder dort gespeicherte Konfiguration
         bool recheck;         // Vergleich nachholen, sobald die offene Frage beantwortet ist
         bool loading, dirty, flashing, asking, portListUpdating;
         int[] live = new int[20];
         string proto = "";
+        bool failsafe;
 
         public MainForm()
         {
@@ -1189,9 +1398,11 @@ namespace RCExpanderConfigurator
             loading = true;
             BuildHeader();
             BuildOutputsPage();
+            BuildTestPage();
+            BuildFooter();
             BuildFirmwarePage();
             loading = false;
-            ShowPage(true);
+            ShowPage(0);
             RefreshPortList();
             FindTools();
             UpdateRows();
@@ -1200,6 +1411,9 @@ namespace RCExpanderConfigurator
             link.StateChanged += OnLinkState;
             link.LiveReceived += OnLive;
             link.FirmwareMissing += OnFirmwareMissing;
+            link.TestRefused += OnTestRefused;
+            testTimer.Interval = 50;
+            testTimer.Tick += delegate { TestTick(); };
             portTimer.Interval = 1000;
             portTimer.Tick += delegate { RefreshPortList(); };
         }
@@ -1252,6 +1466,7 @@ namespace RCExpanderConfigurator
             base.OnFormClosing(e);
             if (!e.Cancel)
             {
+                StopTest();
                 portTimer.Stop();
                 link.Stop();
             }
@@ -1272,7 +1487,7 @@ namespace RCExpanderConfigurator
 
         static Button MakeButton(Control parent, string text, int x, int y, int w, int h, Color back, EventHandler click)
         {
-            Button b = new FlatButton();
+            Button b = w < 60 ? new SmallButton() : new FlatButton();
             L.Bind(b, text);
             b.SetBounds(x, y, w, h);
             b.FlatStyle = FlatStyle.Flat;
@@ -1324,26 +1539,35 @@ namespace RCExpanderConfigurator
             btnConnect = MakeButton(head, "Suche stoppen", 754, 15, 126, 30, Theme.Input,
                 delegate { SetConnectWanted(!link.Enabled); });
 
-            btnNavOut = MakeButton(this, "Ausgänge", 20, 72, 120, 32, Theme.Input, delegate { ShowPage(true); });
-            btnNavFw = MakeButton(this, "Firmware", 146, 72, 120, 32, Theme.Input, delegate { ShowPage(false); });
+            btnNavOut = MakeButton(this, "Ausgänge", 20, 72, 120, 32, Theme.Input, delegate { ShowPage(0); });
+            btnNavTest = MakeButton(this, "Endpunkte und Test", 146, 72, 160, 32, Theme.Input, delegate { ShowPage(1); });
+            btnNavFw = MakeButton(this, "Firmware", 312, 72, 120, 32, Theme.Input, delegate { ShowPage(2); });
             DarkCombo lang = MakeCombo(this, 770, 75, 110);
             lang.Items.Add("Deutsch");
             lang.Items.Add("English");
             lang.SelectedIndex = L.English ? 1 : 0;
             lang.SelectedIndexChanged += delegate { SetLanguage(lang.SelectedIndex == 1); };
-            pageOut = MakePanel(this, 0, 110, 900, 580, Theme.Back);
+            pageOut = MakePanel(this, 0, 110, 900, 512, Theme.Back);
+            pageTest = MakePanel(this, 0, 110, 900, 512, Theme.Back);
+            pageFoot = MakePanel(this, 0, 622, 900, 68, Theme.Back);
             pageFw = MakePanel(this, 0, 110, 900, 580, Theme.Back);
         }
 
-        void ShowPage(bool outputs)
+        // 0 = Ausgaenge, 1 = Endpunkte und Test, 2 = Firmware
+        void ShowPage(int page)
         {
-            pageOut.Visible = outputs;
-            pageFw.Visible = !outputs;
-            btnNavOut.BackColor = outputs ? Theme.Blue : Theme.Input;
-            btnNavFw.BackColor = outputs ? Theme.Input : Theme.Blue;
-            btnNavOut.FlatAppearance.MouseOverBackColor = btnNavOut.BackColor;
-            btnNavFw.FlatAppearance.MouseOverBackColor = btnNavFw.BackColor;
-            if (link != null) link.LiveWanted = outputs;
+            if (page != 1) StopTest();
+            pageOut.Visible = page == 0;
+            pageTest.Visible = page == 1;
+            pageFw.Visible = page == 2;
+            pageFoot.Visible = page != 2;
+            Button[] nav = { btnNavOut, btnNavTest, btnNavFw };
+            for (int i = 0; i < nav.Length; i++)
+            {
+                nav[i].BackColor = i == page ? Theme.Blue : Theme.Input;
+                nav[i].FlatAppearance.MouseOverBackColor = nav[i].BackColor;
+            }
+            if (link != null) link.LiveWanted = page != 2;
         }
 
         void BuildOutputsPage()
@@ -1357,6 +1581,7 @@ namespace RCExpanderConfigurator
             cmbFailsafe = MakeCombo(top, 160, 29, 220);
             cmbFailsafe.Items.Add(new Option(1, "Letzte Position halten"));
             cmbFailsafe.Items.Add(new Option(0, "Auf Mitte fahren (1500 µs)"));
+            cmbFailsafe.Items.Add(new Option(PerOutput, "Je Ausgang verschieden"));
             cmbFailsafe.SelectedIndex = 0;
             MakeLabel(top, "Servoweg (Spektrum)", 396, 6, 210, 20, Theme.Muted);
             cmbTravel = MakeCombo(top, 396, 29, 210);
@@ -1368,8 +1593,9 @@ namespace RCExpanderConfigurator
             cmbSbus.Items.Add(new Option(0, "Aus"));
             cmbSbus.Items.Add(new Option(1, "An (Inverter nötig)"));
             cmbSbus.SelectedIndex = 0;
-            foreach (DarkCombo c in new DarkCombo[] { cmbCount, cmbFailsafe, cmbTravel, cmbSbus })
+            foreach (DarkCombo c in new DarkCombo[] { cmbCount, cmbTravel, cmbSbus })
                 c.SelectedIndexChanged += delegate { Edited(); };
+            cmbFailsafe.SelectedIndexChanged += delegate { FailsafeForAll(); };
 
             string[] heads = { "Ausgang", "Pin am Pro Micro", "Kanal", "Richtung", "Mitte", "Signal vom Empfänger" };
             int[] hx = { 34, 118, 272, 380, 496, 606 }, hw = { 80, 146, 100, 108, 96, 200 };
@@ -1410,14 +1636,72 @@ namespace RCExpanderConfigurator
                 rowUs[i].TextAlign = ContentAlignment.MiddleRight;
             }
 
-            lblHint = MakeLabel(pageOut, "", 20, 514, 860, 24, Theme.Muted);
-            MakeButton(pageOut, "Aus Datei laden", 20, 542, 132, 30, Theme.Input, delegate { ImportFile(); });
-            MakeButton(pageOut, "In Datei sichern", 160, 542, 132, 30, Theme.Input, delegate { ExportFile(); });
-            btnReload = MakeButton(pageOut, "Neu laden", 440, 542, 100, 30, Theme.Input, delegate { ReloadClicked(); });
-            btnDefaults = MakeButton(pageOut, "Werkseinstellung", 548, 542, 140, 30, Theme.Input, delegate { DefaultsClicked(); });
-            btnSave = MakeButton(pageOut, "Auf Expander speichern", 696, 542, 184, 30, Theme.Blue, delegate { SaveClicked(); });
         }
 
+        void BuildFooter()
+        {
+            lblHint = MakeLabel(pageFoot, "", 20, 2, 860, 24, Theme.Muted);
+            MakeButton(pageFoot, "Aus Datei laden", 20, 30, 126, 30, Theme.Input, delegate { ImportFile(); });
+            MakeButton(pageFoot, "In Datei sichern", 154, 30, 126, 30, Theme.Input, delegate { ExportFile(); });
+            Button order = null;
+            order = MakeButton(pageFoot, "Pins ordnen …", 288, 30, 126, 30, Theme.Input, delegate { PinMenu(order); });
+            btnReload = MakeButton(pageFoot, "Neu laden", 440, 30, 100, 30, Theme.Input, delegate { ReloadClicked(); });
+            btnDefaults = MakeButton(pageFoot, "Werkseinstellung", 548, 30, 140, 30, Theme.Input, delegate { DefaultsClicked(); });
+            btnSave = MakeButton(pageFoot, "Auf Expander speichern", 696, 30, 184, 30, Theme.Blue, delegate { SaveClicked(); });
+        }
+
+        static Option[] PulseOptions(int from, int to, params Option[] first)
+        {
+            List<Option> l = new List<Option>(first);
+            for (int us = from; us <= to; us += TestSlider.Step) l.Add(PulseOption(us));
+            return l.ToArray();
+        }
+
+        static Option PulseOption(int us) { return new Option(us, us + " µs"); }
+
+        void BuildTestPage()
+        {
+            Panel top = MakePanel(pageTest, 20, 0, 860, 66, Theme.Panel);
+            btnTest = MakeButton(top, "Test starten", 14, 17, 130, 32, Theme.Blue, delegate { if (testing) StopTest(); else StartTest(); });
+            btnCentre = MakeButton(top, "Alle auf Mitte", 152, 17, 120, 32, Theme.Input, delegate { CentreAll(); });
+            btnSweep = MakeButton(top, "Alle langsam bewegen", 280, 17, 170, 32, Theme.Input, delegate { ToggleSweep(); });
+            lblTest = MakeLabel(top, "", 466, 6, 384, 54, Theme.Muted);
+
+            string[] heads = { "Ausgang", "Kleinster Impuls", "Größter Impuls", "Failsafe", "Test (langsam)", "Übernehmen als" };
+            int[] hx = { 34, 118, 230, 342, 462, 748 }, hw = { 80, 110, 110, 110, 200, 132 };
+            for (int i = 0; i < heads.Length; i++) MakeLabel(pageTest, heads[i], hx[i], 70, hw[i], 22, Theme.Muted);
+            for (int n = 0; n < Rows; n++)
+            {
+                int i = n; // eigene Variable je Zeile fuer die Klick-Funktionen
+                Panel p = MakePanel(pageTest, 20, 94 + i * 35, 860, 32, Theme.Panel);
+                testName[i] = MakeLabel(p, "Servo " + (i + 1), 14, 3, 80, 26, Theme.Text);
+                testName[i].Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+                rowMin[i] = MakeCombo(p, 98, 3, 104);
+                rowMin[i].Items.AddRange(PulseOptions(LiveBar.MinUs, 1500, new Option(0, "Standard")));
+                rowMax[i] = MakeCombo(p, 210, 3, 104);
+                rowMax[i].Items.AddRange(PulseOptions(1500, LiveBar.MaxUs, new Option(0, "Standard")));
+                rowFs[i] = MakeCombo(p, 322, 3, 104);
+                rowFs[i].Items.AddRange(PulseOptions(LiveBar.MinUs, LiveBar.MaxUs, new Option(FsHold, "Halten"), new Option(FsCentre, "Mitte")));
+                foreach (DarkCombo c in new DarkCombo[] { rowMin[i], rowMax[i], rowFs[i] })
+                {
+                    c.SelectedIndex = 0;
+                    c.DropDownHeight = 240;
+                    c.SelectedIndexChanged += delegate { if (!loading) { SyncFailsafe(); Edited(); } };
+                }
+                slider[i] = new TestSlider();
+                slider[i].SetBounds(440, 5, 206, 22);
+                slider[i].Moved += delegate { sweeping = false; ShowTest(); };
+                p.Controls.Add(slider[i]);
+                testUs[i] = MakeLabel(p, "–", 650, 3, 68, 26, Theme.Text);
+                testUs[i].TextAlign = ContentAlignment.MiddleRight;
+                useMin[i] = MakeButton(p, "Min", 728, 4, 38, 24, Theme.Input, delegate { UsePosition(i, rowMin[i]); });
+                useMax[i] = MakeButton(p, "Max", 769, 4, 38, 24, Theme.Input, delegate { UsePosition(i, rowMax[i]); });
+                useFs[i] = MakeButton(p, "FS", 810, 4, 38, 24, Theme.Input, delegate { UsePosition(i, rowFs[i]); });
+            }
+        }
+
+        const int PerOutput = 2;              // Eintrag "Je Ausgang verschieden"
+        const int FsHold = 0, FsCentre = 1;   // wie in der Firmware, sonst Impuls in µs
         const int TrimMax = 200;
 
         static Option TrimOption(int us)
@@ -1441,7 +1725,7 @@ namespace RCExpanderConfigurator
         void BuildFirmwarePage()
         {
             Panel a = MakePanel(pageFw, 20, 0, 860, 142, Theme.Panel);
-            MakeLabel(a, "Expander-Firmware 3.3 aufspielen", 14, 6, 700, 24, Theme.Text).Font =
+            MakeLabel(a, "Expander-Firmware 3.4 aufspielen", 14, 6, 700, 24, Theme.Text).Font =
                 new Font("Segoe UI", 10f, FontStyle.Bold);
             MakeLabel(a, "Ist in der App enthalten, die Arduino IDE wird nicht gebraucht. Die gespeicherte Belegung bleibt erhalten.",
                 14, 32, 832, 24, Theme.Muted);
@@ -1480,6 +1764,15 @@ namespace RCExpanderConfigurator
                 if (((Option)c.Items[i]).Value == value) { c.SelectedIndex = i; return; }
         }
 
+        // Auch Zwischenwerte, die nicht in der Liste stehen, z. B. per Seriellem Monitor gesetzt
+        static void SelectPulse(DarkCombo c, int value)
+        {
+            Select(c, value);
+            if (Value(c) == value) return;
+            c.Items.Add(PulseOption(value));
+            Select(c, value);
+        }
+
         static int Value(DarkCombo c) { return ((Option)c.SelectedItem).Value; }
 
         void Edited()
@@ -1488,6 +1781,221 @@ namespace RCExpanderConfigurator
             dirty = true;
             UpdateRows();
         }
+
+        // ---- Failsafe: eine Auswahl fuer alle oder je Ausgang ---------------
+        void FailsafeForAll()
+        {
+            if (loading) return;
+            int v = Value(cmbFailsafe);
+            if (v == PerOutput)
+            {
+                SyncFailsafe();                // nur anzeigen, was wirklich eingestellt ist
+                if (level >= 2) ShowPage(1);
+                return;
+            }
+            SetAllFailsafe(v == 1 ? FsHold : FsCentre);
+            Edited();
+        }
+
+        void SetAllFailsafe(int value)
+        {
+            bool before = loading;
+            loading = true;
+            for (int i = 0; i < Rows; i++) Select(rowFs[i], value);
+            loading = before;
+            SyncFailsafe();
+        }
+
+        bool AllFailsafe(int value)
+        {
+            for (int i = 0; i < Rows; i++) if (Value(rowFs[i]) != value) return false;
+            return true;
+        }
+
+        void SyncFailsafe()
+        {
+            bool before = loading;
+            loading = true;
+            Select(cmbFailsafe, AllFailsafe(FsHold) ? 1 : AllFailsafe(FsCentre) ? 0 : PerOutput);
+            loading = before;
+        }
+
+        int Centre(int i) { return 1500 + Value(rowTrim[i]); }
+
+        bool HasBadLimits()
+        {
+            bool any = false;
+            for (int i = 0; i < Rows; i++)
+            {
+                int lo = Value(rowMin[i]), hi = Value(rowMax[i]);
+                rowMin[i].Warn = lo > 0 && lo > Centre(i);
+                rowMax[i].Warn = hi > 0 && hi < Centre(i);
+                any |= rowMin[i].Warn || rowMax[i].Warn;
+            }
+            return any;
+        }
+
+        // Reihenfolge der Pins, wie sie am Pro Micro nebeneinander liegen
+        void PinMenu(Control at)
+        {
+            ContextMenuStrip menu = new ContextMenuStrip();
+            menu.Items.Add(L.T("Seite mit Pin 2 zuerst: 2 bis 9, dann 10, 16, 14, 15"), null,
+                delegate { SetPins(2, 3, 4, 5, 6, 7, 8, 9, 10, 16, 14, 15); });
+            menu.Items.Add(L.T("Seite mit Pin 10 zuerst: 10, 16, 14, 15, dann 2 bis 9"), null,
+                delegate { SetPins(10, 16, 14, 15, 2, 3, 4, 5, 6, 7, 8, 9); });
+            menu.Items.Add(L.T("Nach Nummer: 2 bis 10, dann 14, 15, 16"), null, delegate { SetPins(DefaultPins); });
+            menu.Show(at, new Point(0, 0), ToolStripDropDownDirection.AboveRight);
+        }
+
+        void SetPins(params int[] pins)
+        {
+            loading = true;
+            for (int i = 0; i < Rows; i++) Select(rowPin[i], pins[i]);
+            loading = false;
+            Edited();
+        }
+
+        // ---- Test ohne Empfaenger ------------------------------------------
+        const int SlewUs = 40;                 // je 50 ms, voller Weg in gut 1,5 s
+
+        bool PinsSaved()
+        {
+            if (boardConfig == null) return false;
+            string[] board = boardConfig.Split('|'), mine = BuildConfig(0).Split('|');
+            if (board[0] != mine[0]) return false;
+            string[] a = board[2].Split(','), b = mine[2].Split(',');
+            for (int i = 0; i < Value(cmbCount); i++)
+                if (a[i].Split(':')[0] != b[i].Split(':')[0]) return false;
+            return true;
+        }
+
+        bool ReceiverActive { get { return proto != "" && proto != "SCANNING"; } }
+
+        bool CanTest()
+        {
+            return linkState == LinkState.Connected && !flashing && level >= 2 && !ReceiverActive && PinsSaved();
+        }
+
+        void StartTest()
+        {
+            if (!CanTest()) return;
+            if (!testConfirmed && !Ask(L.T("Die Servos bewegen sich gleich ohne Sender.\n\nVorher prüfen:\n•  Propeller abgenommen\n•  Motorregler steckt am Empfänger, nicht am Expander\n•  Rote Plus-Leitung zum Pro Micro getrennt, Masse verbunden\n•  Servos haben Strom vom BEC\n\nEin Servo bewegt sich erst, wenn du seinen Regler anfasst. Er fährt dann zuerst auf die Mitte."))) return;
+            if (!CanTest() || !pageTest.Visible) { ShowTest(); return; } // waehrend der Frage abgezogen?
+            testConfirmed = true;
+            testing = true;
+            sweeping = false;
+            for (int i = 0; i < Rows; i++) slider[i].Value = slider[i].Current = 0;
+            TestTick();
+            testTimer.Start();
+            ShowLive();
+        }
+
+        void StopTest()
+        {
+            if (!testing) return;
+            testing = sweeping = false;
+            testTimer.Stop();
+            link.TestCommand = null;
+            for (int i = 0; i < Rows; i++) slider[i].Value = slider[i].Current = 0;
+            ShowLive();
+        }
+
+        void OnTestRefused(string answer)
+        {
+            if (!testing) return;
+            StopTest();
+            Error(answer == "ERR|SIGNAL" ? L.T("Der Test wurde beendet, weil ein Empfängersignal da ist.")
+                                         : L.F("Der Test konnte nicht laufen: {0}", answer));
+        }
+
+        void CentreAll()
+        {
+            sweeping = false;
+            for (int i = 0; i < Value(cmbCount); i++) slider[i].Value = Centre(i);
+            ShowTest();
+        }
+
+        void ToggleSweep()
+        {
+            sweeping = !sweeping;
+            sweepPhase = 0;
+            ShowTest();
+        }
+
+        // Faehrt jeden Ausgang schrittweise zum Ziel und haelt den Test am Leben.
+        void TestTick()
+        {
+            if (!testing) return;
+            StringBuilder sb = new StringBuilder("TEST|");
+            int n = Value(cmbCount);
+            if (sweeping) sweepPhase += 2 * Math.PI * testTimer.Interval / 6000.0;
+            for (int i = 0; i < Rows; i++)
+            {
+                TestSlider t = slider[i];
+                if (sweeping && i < n)
+                {
+                    int c = Centre(i), lo = Value(rowMin[i]), hi = Value(rowMax[i]);
+                    if (lo == 0) lo = Math.Max(LiveBar.MinUs, c - 400);
+                    if (hi == 0) hi = Math.Min(LiveBar.MaxUs, c + 400);
+                    double wave = Math.Sin(sweepPhase);
+                    t.Value = c + (int)(wave * (wave < 0 ? c - lo : hi - c));
+                }
+                int us = t.Current;
+                if (i < n && t.Value > 0)
+                    us = us == 0 ? Centre(i) : us + Math.Max(-SlewUs, Math.Min(SlewUs, t.Value - us));
+                t.Current = us;
+                if (i > 0) sb.Append(',');
+                sb.Append(us);
+            }
+            link.TestCommand = sb.ToString();
+            ShowTest();
+        }
+
+        void UsePosition(int i, DarkCombo c)
+        {
+            if (!testing || slider[i].Value == 0) return;
+            int us = (int)Math.Round(slider[i].Value / (double)TestSlider.Step) * TestSlider.Step;
+            if ((c == rowMin[i] && us > Centre(i)) || (c == rowMax[i] && us < Centre(i)))
+            {
+                Hint(L.T("Min muss unter und Max über der Mitte des Ausgangs liegen."), Theme.Red);
+                return;
+            }
+            SelectPulse(c, us);
+        }
+
+        void ShowTest()
+        {
+            int n = Value(cmbCount);
+            for (int i = 0; i < Rows; i++)
+            {
+                bool on = testing && i < n;
+                slider[i].Enabled = on;
+                int lo = Value(rowMin[i]), hi = Value(rowMax[i]);
+                slider[i].SetRange(lo == 0 ? LiveBar.MinUs : lo, hi == 0 ? LiveBar.MaxUs : hi);
+                string t = on && slider[i].Current > 0 ? slider[i].Current + " µs" : "–";
+                if (testUs[i].Text != t) testUs[i].Text = t;
+                testUs[i].ForeColor = on ? Theme.Text : Theme.Dim;
+                useMin[i].Enabled = useMax[i].Enabled = useFs[i].Enabled = on && slider[i].Value > 0;
+            }
+            btnTest.Enabled = testing || CanTest();
+            btnTest.BackColor = testing ? Theme.Input : Theme.Blue;
+            SetText(btnTest, L.T(testing ? "Test stoppen" : "Test starten"));
+            btnCentre.Enabled = btnSweep.Enabled = testing;
+            SetText(btnSweep, L.T(sweeping ? "Bewegung anhalten" : "Alle langsam bewegen"));
+
+            string s;
+            Color c = Theme.Amber;
+            if (testing) { s = "Test läuft. Regler ziehen, der Servo fährt langsam hin."; c = Theme.Green; }
+            else if (linkState != LinkState.Connected || flashing) { s = "Zum Testen den Expander per USB anschließen."; c = Theme.Muted; }
+            else if (level < 2) s = "Der Test braucht Firmware 3.4. Sie gibt es unter „Firmware“.";
+            else if (ReceiverActive) s = "Der Empfänger sendet gerade. Zum Testen seine Signalleitung vom Expander abziehen.";
+            else if (!PinsSaved()) s = "Pins oder Anzahl sind geändert. Erst speichern, dann testen.";
+            else { s = "Bewegt die Servos ohne Empfänger. Vorher den Propeller abnehmen."; c = Theme.Muted; }
+            SetText(lblTest, L.T(s));
+            lblTest.ForeColor = c;
+        }
+
+        static void SetText(Control c, string text) { if (c.Text != text) c.Text = text; }
 
         bool HasDuplicatePins()
         {
@@ -1512,25 +2020,28 @@ namespace RCExpanderConfigurator
                 bool on = i < n;
                 rowPin[i].Enabled = on;
                 rowCh[i].Enabled = on;
-                rowDir[i].Enabled = on && extended;
-                rowTrim[i].Enabled = on && extended;
-                rowName[i].ForeColor = on ? Theme.Text : Theme.Dim;
+                rowDir[i].Enabled = on && level >= 1;
+                rowTrim[i].Enabled = on && level >= 1;
+                rowMin[i].Enabled = rowMax[i].Enabled = rowFs[i].Enabled = on && level >= 2;
+                rowName[i].ForeColor = testName[i].ForeColor = on ? Theme.Text : Theme.Dim;
             }
-            cmbTravel.Enabled = cmbSbus.Enabled = extended;
-            bool dup = HasDuplicatePins();
+            cmbTravel.Enabled = cmbSbus.Enabled = level >= 1;
+            bool dup = HasDuplicatePins(), bad = HasBadLimits();
             bool connected = linkState == LinkState.Connected && !flashing;
-            btnSave.Enabled = connected && dirty && !dup;
+            btnSave.Enabled = connected && dirty && !dup && !bad;
             btnSave.BackColor = btnSave.Enabled ? Theme.Blue : Theme.Input;
             btnReload.Enabled = connected;
             btnDefaults.Enabled = connected;
 
             if (dup) Hint(L.T("Ein Pin ist doppelt belegt. Jeder aktive Ausgang braucht einen eigenen Pin."), Theme.Red);
+            else if (bad) Hint(L.T("Min muss unter und Max über der Mitte des Ausgangs liegen."), Theme.Red);
             else if (dirty && connected) Hint(L.T("Geändert, aber noch nicht auf dem Expander gespeichert."), Theme.Amber);
-            else if (connected && !extended)
-                Hint(L.T("Servoweg, S.BUS, Richtung und Mitte brauchen Firmware 3.3. Sie gibt es unter „Firmware“."), Theme.Amber);
+            else if (connected && level < 2)
+                Hint(L.T("Einige Einstellungen und der Test brauchen Firmware 3.4. Sie gibt es unter „Firmware“."), Theme.Amber);
             else if (connected && firmware != CurrentFirmware)
-                Hint(L.F("Auf dem Expander läuft eine andere Firmware ({0}). Version 3.3 gibt es unter „Firmware“.", firmware), Theme.Amber);
+                Hint(L.F("Auf dem Expander läuft eine andere Firmware ({0}). Version 3.4 gibt es unter „Firmware“.", firmware), Theme.Amber);
             else Hint("", Theme.Muted);
+            if (testing && !PinsSaved()) StopTest(); // Pins muessen zu den Reglern passen
             ShowLive();
         }
 
@@ -1584,13 +2095,15 @@ namespace RCExpanderConfigurator
             linkPort = port;
             firmware = fw;
             proto = "";
+            failsafe = false;
+            StopTest();
             ShowStatus();
             if (s != LinkState.Connected) Array.Clear(live, 0, live.Length);
             // Nach einem Wackler sollen ungespeicherte Eingaben nicht verloren gehen.
             if (s == LinkState.Connected) ReadConfig(dirty);
-            else extended = true;
+            else level = 2;
             UpdateRows();
-            if (s == LinkState.Connected && (fw == FirmwareV30 || fw == FirmwareV32)) OfferUpdate(port, fw);
+            if (s == LinkState.Connected && (fw == FirmwareV30 || fw == FirmwareV32 || fw == FirmwareV33)) OfferUpdate(port, fw);
         }
 
         void ShowStatus()
@@ -1645,10 +2158,11 @@ namespace RCExpanderConfigurator
             UpdateRows();
         }
 
-        void OnLive(string newProto, int[] us)
+        void OnLive(string newProto, int[] us, int state)
         {
             if (linkState != LinkState.Connected) return;
             proto = newProto;
+            failsafe = state == 1;
             live = us;
             ShowLive();
         }
@@ -1656,10 +2170,12 @@ namespace RCExpanderConfigurator
         void ShowLive()
         {
             bool connected = linkState == LinkState.Connected;
-            bool signal = connected && proto != "" && proto != "SCANNING";
+            bool signal = connected && ReceiverActive && !failsafe;
             string s;
             Color sc = Theme.Muted;
             if (!connected) s = L.T("Kein Expander verbunden");
+            else if (testing) { s = L.T("Test läuft"); sc = Theme.Green; }
+            else if (failsafe) { s = L.T("Signalverlust, Failsafe ist aktiv"); sc = Theme.Amber; }
             else if (proto == "") s = L.T("Lese Signal …");
             else if (!signal) { s = L.T("Kein Signal vom Empfänger"); sc = Theme.Amber; }
             else s = L.F("Empfänger: {0}", ProtocolName(proto));
@@ -1675,6 +2191,7 @@ namespace RCExpanderConfigurator
                 if (rowUs[i].Text != t) rowUs[i].Text = t;
                 rowUs[i].ForeColor = signal && i < n ? Theme.Text : Theme.Dim;
             }
+            ShowTest();
         }
 
         static string ProtocolName(string p)
@@ -1691,30 +2208,40 @@ namespace RCExpanderConfigurator
         }
 
         // ---- Konfiguration -------------------------------------------------
-        // Aufbau wie SET_CFG der Firmware. Ohne full fehlen die Felder, die erst
-        // Firmware 3.3 kennt.
-        string BuildConfig(bool full)
+        // Aufbau wie SET_CFG der Firmware, mit so vielen Feldern, wie sie bei diesem
+        // Stand (siehe level) kennt.
+        string BuildConfig(int level)
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append(Value(cmbCount)).Append('|').Append(Value(cmbFailsafe)).Append('|');
+            sb.Append(Value(cmbCount)).Append('|').Append(AllFailsafe(FsHold) ? 1 : 0).Append('|');
             for (int i = 0; i < Rows; i++)
             {
                 if (i > 0) sb.Append(',');
                 sb.Append(Value(rowPin[i])).Append(':').Append(Value(rowCh[i]));
             }
-            if (!full) return sb.ToString();
+            if (level < 1) return sb.ToString();
             sb.Append('|').Append(Value(cmbTravel)).Append('|').Append(Value(cmbSbus)).Append('|');
             for (int i = 0; i < Rows; i++)
             {
                 if (i > 0) sb.Append(',');
                 sb.Append(Value(rowDir[i])).Append(':').Append(Value(rowTrim[i]));
             }
+            if (level < 2) return sb.ToString();
+            sb.Append('|');
+            for (int i = 0; i < Rows; i++)
+            {
+                if (i > 0) sb.Append(',');
+                sb.Append(Value(rowMin[i])).Append(':').Append(Value(rowMax[i])).Append(':').Append(Value(rowFs[i]));
+            }
             return sb.ToString();
         }
 
+        static bool IsPulse(int us, int lo, int hi) { return us >= lo && us <= hi; }
+
         // Prueft alles, bevor etwas uebernommen wird.
         // extra: Servoweg, S.BUS, Richtung:Mitte je Ausgang. null = Standardwerte.
-        bool ShowConfig(string count, string hold, string map, string[] extra)
+        // limits: Min:Max:Failsafe je Ausgang. null = Standard, Failsafe nach hold.
+        bool ShowConfig(string count, string hold, string map, string[] extra, string limits)
         {
             int n, h, travel = 400, sbus = 0;
             int[] dir = new int[Rows], trim = new int[Rows];
@@ -1741,11 +2268,25 @@ namespace RCExpanderConfigurator
                         dir[i] < 0 || dir[i] > 1 || Math.Abs((long)trim[i]) > TrimMax) return false;
                 }
             }
+            int[] lo = new int[Rows], hi = new int[Rows], fs = new int[Rows];
+            for (int i = 0; i < Rows; i++) fs[i] = h != 0 ? FsHold : FsCentre;
+            if (limits != null)
+            {
+                string[] more = limits.Split(',');
+                if (more.Length != Rows) return false;
+                for (int i = 0; i < Rows; i++)
+                {
+                    string[] v = more[i].Split(':');
+                    if (v.Length != 3 || !int.TryParse(v[0], out lo[i]) || !int.TryParse(v[1], out hi[i]) || !int.TryParse(v[2], out fs[i])) return false;
+                    if (lo[i] != 0 && !IsPulse(lo[i], LiveBar.MinUs, 1500 + trim[i])) return false;
+                    if (hi[i] != 0 && !IsPulse(hi[i], 1500 + trim[i], LiveBar.MaxUs)) return false;
+                    if (fs[i] != FsHold && fs[i] != FsCentre && !IsPulse(fs[i], LiveBar.MinUs, LiveBar.MaxUs)) return false;
+                }
+            }
             loading = true;
             Select(cmbTravel, travel);
             Select(cmbSbus, sbus);
             Select(cmbCount, n);
-            Select(cmbFailsafe, h != 0 ? 1 : 0);
             for (int i = 0; i < Rows; i++)
             {
                 Select(rowPin[i], pin[i]);
@@ -1757,7 +2298,11 @@ namespace RCExpanderConfigurator
                     rowTrim[i].Items.Add(TrimOption(trim[i]));
                     Select(rowTrim[i], trim[i]);
                 }
+                SelectPulse(rowMin[i], lo[i]);
+                SelectPulse(rowMax[i], hi[i]);
+                SelectPulse(rowFs[i], fs[i]);
             }
+            SyncFailsafe();
             loading = false;
             return true;
         }
@@ -1770,13 +2315,14 @@ namespace RCExpanderConfigurator
             {
                 if (r == null) return; // Verbindungsstatus zeigt die Ursache
                 string[] p = r.Split('|');
-                bool full = p.Length >= 8;
-                string[] extra = full ? new string[] { p[5], p[6], p[7] } : null;
+                int has = p.Length >= 9 ? 2 : p.Length >= 8 ? 1 : 0;
+                string[] extra = has >= 1 ? new string[] { p[5], p[6], p[7] } : null;
+                string limits = has >= 2 ? p[8] : null;
                 if (p.Length >= 5 && keepEdits && dirty)
                 {
                     if (asking) { recheck = true; return; } // immer nur eine Frage auf einmal
-                    string stored = p[1] + "|" + p[2] + "|" + p[4] + (full ? "|" + string.Join("|", extra) : "");
-                    if (stored != boardConfig && stored != BuildConfig(full))
+                    string stored = p[1] + "|" + p[2] + "|" + p[4] + (has >= 1 ? "|" + string.Join("|", extra) : "") + (has >= 2 ? "|" + limits : "");
+                    if (stored != boardConfig && stored != BuildConfig(has))
                     {
                         asking = true;
                         bool load = MessageBox.Show(this, L.T("Auf diesem Expander sind andere Einstellungen gespeichert, als die App gerade zeigt.\n\nVom Expander laden?\n\nJa: Deine ungespeicherten Eingaben werden verworfen.\nNein: Deine Eingaben bleiben stehen. Erst beim Speichern ersetzen sie die Einstellungen auf dem Expander."), Text, MessageBoxButtons.YesNo,
@@ -1788,51 +2334,57 @@ namespace RCExpanderConfigurator
                     if (keepEdits)
                     {
                         boardConfig = stored;
-                        extended = full;
-                        bool dropped = !full && HasExtras();
-                        if (dropped) ResetExtras();
-                        dirty = BuildConfig(full) != stored;
+                        level = has;
+                        bool dropped = DropUnsupported();
+                        dirty = BuildConfig(has) != stored;
                         UpdateRows();
-                        if (dropped) Error(L.T("Die Firmware auf diesem Expander kennt Servoweg, S.BUS, Richtung und Mitte noch nicht. Diese Eingaben wurden zurückgesetzt. Bitte zuerst Firmware 3.3 aufspielen."));
+                        if (dropped) Error(L.T("Die Firmware auf diesem Expander ist älter und kann nicht alle Einstellungen speichern. Was sie nicht kennt, wurde zurückgesetzt. Bitte zuerst Firmware 3.4 aufspielen."));
                         return;
                     }
                 }
-                if (p.Length >= 5 && ShowConfig(p[1], p[2], p[4], extra))
+                if (p.Length >= 5 && ShowConfig(p[1], p[2], p[4], extra, limits))
                 {
-                    extended = full;
+                    level = has;
                     dirty = false;
-                    boardConfig = BuildConfig(full);
+                    boardConfig = BuildConfig(has);
                 }
                 else Error(L.F("Der Expander hat eine unlesbare Konfiguration geschickt:\n{0}", r));
                 UpdateRows();
             }, "CFG|");
         }
 
-        // Servoweg, S.BUS und Richtung:Mitte so, wie sie gerade in der App stehen
-        string[] CurrentExtras()
+        // Setzt zurueck, was die Firmware auf dem Expander nicht speichern kann.
+        bool DropUnsupported()
         {
-            string[] p = BuildConfig(true).Split('|');
-            return new string[] { p[3], p[4], p[5] };
-        }
-
-        bool HasExtras()
-        {
-            bool any = Value(cmbTravel) != 400 || Value(cmbSbus) != 0;
-            for (int i = 0; i < Rows; i++) any |= Value(rowDir[i]) != 0 || Value(rowTrim[i]) != 0;
-            return any;
-        }
-
-        void ResetExtras()
-        {
+            bool any = false;
             loading = true;
-            Select(cmbTravel, 400);
-            Select(cmbSbus, 0);
+            if (level < 1)
+            {
+                any |= Value(cmbTravel) != 400 || Value(cmbSbus) != 0;
+                Select(cmbTravel, 400);
+                Select(cmbSbus, 0);
+            }
+            bool mixed = level < 2 && !AllFailsafe(FsHold) && !AllFailsafe(FsCentre);
+            any |= mixed;
             for (int i = 0; i < Rows; i++)
             {
-                Select(rowDir[i], 0);
-                Select(rowTrim[i], 0);
+                if (level < 1)
+                {
+                    any |= Value(rowDir[i]) != 0 || Value(rowTrim[i]) != 0;
+                    Select(rowDir[i], 0);
+                    Select(rowTrim[i], 0);
+                }
+                if (level < 2)
+                {
+                    any |= Value(rowMin[i]) != 0 || Value(rowMax[i]) != 0;
+                    Select(rowMin[i], 0);
+                    Select(rowMax[i], 0);
+                    if (mixed) Select(rowFs[i], FsHold);
+                }
             }
+            SyncFailsafe();
             loading = false;
+            return any;
         }
 
         void ReloadClicked()
@@ -1843,7 +2395,7 @@ namespace RCExpanderConfigurator
 
         void DefaultsClicked()
         {
-            if (!Ask(L.T("Auf Werkseinstellung zurücksetzen?\n\n5 Ausgänge, Pin 2–6 auf Kanal 9–13, letzte Position halten. Servoweg, S.BUS, Richtung und Mitte ebenfalls.\nDas gilt sofort auf dem Expander."))) return;
+            if (!Ask(L.T("Auf Werkseinstellung zurücksetzen?\n\n5 Ausgänge, Pin 2–6 auf Kanal 9–13, letzte Position halten. Alles andere auf Standard.\nDas gilt sofort auf dem Expander."))) return;
             link.Send("RESET_DEF", delegate(string r)
             {
                 if (r != null && r.StartsWith("OK")) { dirty = false; ReadConfig(false); }
@@ -1853,15 +2405,15 @@ namespace RCExpanderConfigurator
 
         void SaveClicked()
         {
-            if (HasDuplicatePins()) return;
-            string sent = BuildConfig(extended);
+            if (HasDuplicatePins() || HasBadLimits()) return;
+            string sent = BuildConfig(level);
             btnSave.Enabled = false;
             link.Send("SET_CFG|" + sent, delegate(string r)
             {
                 if (r != null && r.StartsWith("OK"))
                 {
                     boardConfig = sent;
-                    dirty = BuildConfig(extended) != sent; // zwischenzeitlich weitergeklickt?
+                    dirty = BuildConfig(level) != sent; // zwischenzeitlich weitergeklickt?
                     UpdateRows();
                     if (!dirty) Hint(L.T("Gespeichert. Die Belegung ist sofort aktiv."), Theme.Green);
                 }
@@ -1885,7 +2437,7 @@ namespace RCExpanderConfigurator
                 d.Filter = L.T("Expander-Konfiguration") + " (*.rce)|*.rce";
                 d.FileName = L.T("Modell") + ".rce";
                 if (d.ShowDialog(this) != DialogResult.OK) return;
-                try { File.WriteAllText(d.FileName, "RCE_CONFIG_2\r\n" + BuildConfig(true) + "\r\n", Encoding.ASCII); }
+                try { File.WriteAllText(d.FileName, "RCE_CONFIG_3\r\n" + BuildConfig(2) + "\r\n", Encoding.ASCII); }
                 catch (Exception ex) { Error(L.F("Die Datei konnte nicht gespeichert werden:\n{0}", ex.Message)); }
             }
         }
@@ -1901,19 +2453,30 @@ namespace RCExpanderConfigurator
                     string[] lines = File.ReadAllLines(d.FileName);
                     string head = lines.Length > 1 ? lines[0].Trim() : "";
                     string[] p = lines.Length > 1 ? lines[1].Trim().Split('|') : new string[0];
-                    bool v1 = head == "RCE_CONFIG_1" && p.Length == 3, v2 = head == "RCE_CONFIG_2" && p.Length == 6;
-                    // Dateien von App 3.5 und aelter enthalten die neuen Werte nicht: die bleiben, wie sie sind.
-                    // Aeltere Firmware kann die neuen Werte nicht speichern: weglassen und Bescheid sagen
-                    bool skip = v2 && linkState == LinkState.Connected && !extended;
-                    if (!(v1 || v2) || !ShowConfig(p[0], p[1], p[2], 
-                        skip ? null : v2 ? new string[] { p[3], p[4], p[5] } : CurrentExtras()))
+                    int v = head == "RCE_CONFIG_1" && p.Length == 3 ? 1 : head == "RCE_CONFIG_2" && p.Length == 6 ? 2 :
+                            head == "RCE_CONFIG_3" && p.Length == 7 ? 3 : 0;
+                    // Aeltere Dateien enthalten nicht alle Werte: Die fehlenden bleiben, wie sie sind.
+                    string[] now = BuildConfig(2).Split('|');
+                    string limits = v == 3 ? p[6] : null;
+                    if (v == 1 || v == 2)
+                    {
+                        string[] keep = now[6].Split(',');
+                        for (int i = 0; i < Rows; i++)
+                            keep[i] = keep[i].Substring(0, keep[i].LastIndexOf(':') + 1) + (p[1] == "1" ? FsHold : FsCentre);
+                        limits = string.Join(",", keep);
+                    }
+                    string[] extra = v == 1 ? new string[] { now[3], now[4], now[5] } : v > 1 ? new string[] { p[3], p[4], p[5] } : null;
+                    // Passen die vorhandenen Endpunkte nicht zur Mitte aus einer aelteren Datei, gilt Standard
+                    if (v == 0 || !(ShowConfig(p[0], p[1], p[2], extra, limits) || (v < 3 && ShowConfig(p[0], p[1], p[2], extra, null))))
                     {
                         Error(L.T("Das ist keine gültige Expander-Konfiguration."));
                         return;
                     }
+                    // Aeltere Firmware kann nicht alles speichern: weglassen und Bescheid sagen
+                    bool dropped = linkState == LinkState.Connected && DropUnsupported();
                     dirty = true;
                     UpdateRows();
-                    if (skip) Error(L.T("Diese Datei enthält auch Servoweg, S.BUS, Richtung und Mitte. Die Firmware auf dem Expander kennt das noch nicht, deshalb wurde nur die Belegung übernommen."));
+                    if (dropped) Error(L.T("Die Firmware auf dem Expander ist älter und kennt nicht alle Einstellungen aus dieser Datei. Diese wurden weggelassen. Bitte „Bei Signalverlust“ prüfen."));
                 }
                 catch (Exception ex) { Error(L.F("Die Datei konnte nicht gelesen werden:\n{0}", ex.Message)); }
             }
@@ -1931,15 +2494,15 @@ namespace RCExpanderConfigurator
         void OnFirmwareMissing(string port, bool blank)
         {
             string text = blank
-                ? L.F("Auf {0} steckt ein Pro Micro ohne Programm.\n\nExpander-Firmware 3.3 jetzt aufspielen?", port)
-                : L.F("Auf {0} steckt ein Arduino (ATmega32U4), auf dem die Expander-Firmware nicht läuft.\n\nExpander-Firmware 3.3 jetzt aufspielen? Das Programm, das dort jetzt läuft, wird überschrieben.", port);
+                ? L.F("Auf {0} steckt ein Pro Micro ohne Programm.\n\nExpander-Firmware 3.4 jetzt aufspielen?", port)
+                : L.F("Auf {0} steckt ein Arduino (ATmega32U4), auf dem die Expander-Firmware nicht läuft.\n\nExpander-Firmware 3.4 jetzt aufspielen? Das Programm, das dort jetzt läuft, wird überschrieben.", port);
             Offer(port, text);
         }
 
         void OfferUpdate(string port, string old)
         {
-            Offer(port, L.F("Auf dem Expander an {0} läuft eine ältere Firmware.\n\nAuf Version 3.3 aktualisieren? Die Belegung bleibt erhalten.", port) +
-                (old == FirmwareV30 ? L.T("\n\nBei Spektrum sind ±100 % danach 1100–1900 µs statt 1000–2000 µs. Das lässt sich in der App unter „Servoweg“ umstellen.") : L.T("\n\nWer im Sketch S.BUS oder einen anderen Servoweg eingestellt hatte, stellt das danach in der App wieder ein.")));
+            Offer(port, L.F("Auf dem Expander an {0} läuft eine ältere Firmware.\n\nAuf Version 3.4 aktualisieren? Die Belegung bleibt erhalten.", port) +
+                (old == FirmwareV30 ? L.T("\n\nBei Spektrum sind ±100 % danach 1100–1900 µs statt 1000–2000 µs. Das lässt sich in der App unter „Servoweg“ umstellen.") : old != FirmwareV32 ? "" : L.T("\n\nWer im Sketch S.BUS oder einen anderen Servoweg eingestellt hatte, stellt das danach in der App wieder ein.")));
         }
 
         // Fragt pro Gerät nur einmal, bis es abgezogen wird.
@@ -1961,7 +2524,7 @@ namespace RCExpanderConfigurator
             }
             recheck = false;
             if (Array.IndexOf(Ports.List(), port) < 0) { Error(L.F("Das Gerät an {0} ist nicht mehr angesteckt.", port)); return; }
-            ShowPage(false);
+            ShowPage(2);
             FlashImage(port, null);
         }
 
@@ -2001,7 +2564,7 @@ namespace RCExpanderConfigurator
         {
             string port = FlashPort();
             if (port == null) { Error(L.T("Kein eindeutiger Pro Micro gefunden. Bitte anstecken oder oben den Port auswählen.")); return; }
-            string what = hexFile == null ? L.T("Expander-Firmware 3.3") : "\"" + Path.GetFileName(hexFile) + "\"";
+            string what = hexFile == null ? L.T("Expander-Firmware 3.4") : "\"" + Path.GetFileName(hexFile) + "\"";
             if (Ask(L.F("{0} auf {1} aufspielen? Das vorhandene Programm wird überschrieben.\n\n{2}", what, port, FlashChecklist)))
                 FlashImage(port, hexFile);
         }
@@ -2104,7 +2667,7 @@ namespace RCExpanderConfigurator
                     link.Paused = false;
                     OnLinkState(LinkState.Searching, "", "");
                     if (error != null) Error(L.F("Das Aufspielen hat nicht geklappt.\n\n{0}", error));
-                    else ShowPage(true);
+                    else ShowPage(0);
                 });
             });
         }

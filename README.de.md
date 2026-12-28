@@ -17,14 +17,16 @@ Macht aus dem seriellen Bus eines RC-Empfängers 1 bis 12 Servo-Ausgänge (PWM),
 - Erkennt das Protokoll selbst: Spektrum SRXL2, Graupner SUMD, Multiplex SRXL, Jeti EX Bus. Futaba S.BUS / S.BUS2 lässt sich in der App einschalten und braucht einen Inverter.
 - Bis zu 12 Ausgänge, jeder frei einem von 20 Kanälen zugeordnet
 - Ausgänge bleiben stumm, bis ihr Kanal empfangen wurde
-- Richtung, Mitte und Servoweg einstellbar
-- Failsafe: letzte Position halten oder auf 1500 µs fahren
+- Richtung, Mitte, Endpunkte und Servoweg einstellbar
+- Failsafe für jeden Ausgang: halten, Mitte oder eine eigene Position
+- Testfunktion: Servos aus der App bewegen, ganz ohne Empfänger
+- Watchdog startet den Chip neu, falls die Firmware einmal hängt
 - Windows-App auf Deutsch und Englisch mit Live-Anzeige
 - Die App spielt die Firmware selbst auf, ohne Arduino IDE
 
 ## Sicherheit
 
-> **Status: experimentell.** Aufspielen und Grundfunktion der Vorgängerversion (App 3.5, Firmware 3.2) wurden auf echter Hardware mit einem Spektrum-Empfänger (SRXL2) getestet. SUMD, Multiplex SRXL, Jeti EX Bus und S.BUS liefen nur in der Simulation. Vor dem ersten Flug alles am Boden und ohne Propeller prüfen.
+> **Status: experimentell.** Aufspielen und Grundfunktion einer früheren Version (App 3.5, Firmware 3.2) wurden auf echter Hardware mit einem Spektrum-Empfänger (SRXL2) getestet. SUMD, Multiplex SRXL, Jeti EX Bus und S.BUS liefen nur in der Simulation. Vor dem ersten Flug alles am Boden und ohne Propeller prüfen.
 
 - **Motorregler am Empfänger lassen, nicht am Expander anschließen.** „Halten“ behält das letzte Gas bei, und 1500 µs sind bei den meisten Reglern Halbgas.
 - **Rote Plus-Leitung trennen** (zwischen Empfänger/BEC und Pro Micro), solange USB steckt.
@@ -39,7 +41,7 @@ Benutzung auf eigene Gefahr.
 
 ![SRXL2-Verdrahtung mit BAT43-Diode](docs/images/wiring-srxl2.png)
 
-Der schwarze Ring der Diode zeigt zu TX0. Die anderen Standardprotokolle brauchen nur Signal an RX1 und gemeinsame Masse. Teileliste, Pintabelle, S.BUS-Inverter und Fehlersuche stehen in der [Bauanleitung (PDF, Englisch)](docs/RC_Multi-Protocol_Expander_Guide_v3.3.pdf).
+Der schwarze Ring der Diode zeigt zu TX0. Die anderen Standardprotokolle brauchen nur Signal an RX1 und gemeinsame Masse. Teileliste, Pintabelle, S.BUS-Inverter und Fehlersuche stehen in der [Bauanleitung (PDF, Englisch)](docs/RC_Multi-Protocol_Expander_Guide_v3.4.pdf).
 
 ## Loslegen
 
@@ -52,6 +54,17 @@ Der schwarze Ring der Diode zeigt zu TX0. Die anderen Standardprotokolle brauche
 Servo setzt aus, kein Signal, Aufspielen klappt nicht? Siehe [Fehlersuche](TROUBLESHOOTING.de.md).
 
 > **Löt-Tipp:** Flussmittel mit Isopropanol von den Stiften entfernen. Es isoliert und verursacht Wackelkontakte.
+
+## Servos ohne Empfänger testen
+
+![Testseite der App](docs/images/test-de.png)
+
+1. Propeller abnehmen. Rote Plus-Leitung zum Pro Micro trennen. Die Servos brauchen Strom vom BEC und gemeinsame Masse.
+2. Signalleitung des Empfängers vom Expander abziehen. Solange ein Empfängersignal da ist, läuft der Test nicht.
+3. **Endpunkte und Test** öffnen und **Test starten** klicken. Ein Servo bewegt sich erst, wenn du seinen Regler anfasst. Er fährt zuerst auf die Mitte, dann langsam zum Regler.
+4. Mit **Min**, **Max** und **FS** übernimmst du die Position als Endpunkt oder Failsafe. Danach **Auf Expander speichern**.
+
+Der Regler kann über die Endpunkte hinaus, also am mechanischen Anschlag vorsichtig sein. Der Test stoppt, wenn du die Seite verlässt, oder etwa 1 Sekunde nachdem die App weg ist.
 
 ## Werkseinstellung
 
@@ -67,10 +80,12 @@ Die Pins 18–21 (A0–A3) sind ebenfalls nutzbar.
 | Einstellung | Bedeutung |
 |---|---|
 | Aktive Ausgänge, Pins, Kanäle | Welcher Empfängerkanal auf welchem Pin liegt |
-| Bei Signalverlust | Letzte Position halten oder auf Mitte fahren |
+| Bei Signalverlust / Failsafe | Für alle gemeinsam oder je Ausgang: halten, Mitte oder fester Impuls |
 | Servoweg (Spektrum) | 1100–1900 µs oder 1000–2000 µs bei ±100 % |
-| Futaba S.BUS | Ab Werk aus. Braucht den [Inverter](docs/RC_Multi-Protocol_Expander_Guide_v3.3.pdf) |
+| Futaba S.BUS | Ab Werk aus. Braucht den [Inverter](docs/RC_Multi-Protocol_Expander_Guide_v3.4.pdf) |
 | Richtung, Mitte | Ausgang umkehren, Mitte um bis zu ±200 µs verschieben |
+| Kleinster / größter Impuls | Endpunkte je Ausgang. Vollausschlag (±100 %) landet genau dort, weiter geht es nicht. „Standard“ gibt das Signal unverändert weiter |
+| Pins ordnen | Legt die Pins so, wie sie auf dem Board nebeneinanderliegen |
 
 Am Code musst du nichts ändern. Entwickler finden den Sketch in `Multi_RC_Expander/` und Hinweise zum Bauen in [CONTRIBUTING.md](CONTRIBUTING.md).
 

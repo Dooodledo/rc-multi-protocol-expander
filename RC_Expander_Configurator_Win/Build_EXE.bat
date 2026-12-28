@@ -17,9 +17,9 @@ if not exist "RC_Expander_Configurator.cs" (
     exit /b 1
 )
 
-set "FIRMWARE=..\Multi_RC_Expander_v3.3.hex"
+set "FIRMWARE=..\Multi_RC_Expander_v3.4.hex"
 if not exist "%FIRMWARE%" (
-    echo [FEHLER] "Multi_RC_Expander_v3.3.hex" fehlt im Ordner darueber.
+    echo [FEHLER] "Multi_RC_Expander_v3.4.hex" fehlt im Ordner darueber.
     echo Bitte die ZIP-Datei vollstaendig entpacken und die Ordner nicht trennen.
     echo.
     pause

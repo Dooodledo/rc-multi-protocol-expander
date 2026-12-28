@@ -1,9 +1,10 @@
-// Multi_RC_Expander.ino - v3.3
+// Multi_RC_Expander.ino - v3.4
 // RC serial bus -> 1..12 servo PWM outputs. Arduino Pro Micro, ATmega32U4, 5 V / 16 MHz.
 // SRXL2, Graupner SUMD, Multiplex SRXL, Jeti EX Bus, optional Futaba S.BUS / S.BUS2.
 
 #include <Servo.h>
 #include <EEPROM.h>
+#include <avr/wdt.h>
 #include "spm_srxl.h"
 
 // ---- Constants (everything adjustable is set with the app, see SET_CFG) ----
@@ -14,9 +15,12 @@
 #define PULSE_NEUTRAL_US      1500
 #define PULSE_DEADBAND_US     2
 #define TRIM_MAX_US           200    // centre shift per output, +/-
+#define FAILSAFE_HOLD         0      // any other value than these two is a pulse in us
+#define FAILSAFE_CENTRE       1
 #define TRAVEL_NORMAL         400    // SRXL2 at 100 %: 1100..1900 us
 #define TRAVEL_WIDE           500    // SRXL2 at 100 %: 1000..2000 us
 #define LINK_TIMEOUT_MS       500    // no channel data for this long = signal lost
+#define TEST_TIMEOUT_MS       1000   // test ends if the app stops repeating the command
 #define FRAME_GAP_US          1000   // line idle for this long = frame boundary
 #define FIRST_DWELL_MS        1500   // first try after power-up or signal loss
 #define SCAN_DWELL_115K_MS    400    // SRXL2 needs time for its handshake
@@ -30,14 +34,42 @@ const uint8_t TX_PIN = 1;
 struct ExpanderConfig {
   uint8_t  magic[4];
   uint8_t  numChannels;              // 1..12 active outputs
-  uint8_t  holdOnFailsafe;           // 1 = hold last pulse, 0 = go to 1500 us
   uint8_t  pins[MAX_OUTPUTS];        // Arduino pin numbers
   uint8_t  channels[MAX_OUTPUTS];    // RC channel, 1..20
   uint8_t  sbusEnabled;              // 1 = also scan for S.BUS (needs the NPN inverter)
   uint16_t srxl2Travel;              // TRAVEL_NORMAL or TRAVEL_WIDE
   uint16_t reverseMask;              // bit 0 = output 1
   int16_t  trimUs[MAX_OUTPUTS];      // centre shift per output
+  uint16_t minUs[MAX_OUTPUTS];       // end points on the pin, 0 = standard
+  uint16_t maxUs[MAX_OUTPUTS];
+  uint16_t failsafeUs[MAX_OUTPUTS];  // FAILSAFE_HOLD, FAILSAFE_CENTRE or a pulse
   uint8_t  checksum;                 // must stay the last member
+};
+
+// EEPROM layout of firmware 3.3. Only read, to take over its settings.
+struct ConfigV3 {
+  uint8_t  magic[4];
+  uint8_t  numChannels;
+  uint8_t  holdOnFailsafe;
+  uint8_t  pins[MAX_OUTPUTS];
+  uint8_t  channels[MAX_OUTPUTS];
+  uint8_t  sbusEnabled;
+  uint16_t srxl2Travel;
+  uint16_t reverseMask;
+  int16_t  trimUs[MAX_OUTPUTS];
+  uint8_t  checksum;
+};
+
+// Survives a watchdog restart, see ISR(WDT_vect)
+struct RestartMemory {
+  uint16_t us[MAX_OUTPUTS];          // 0 = output was silent
+  uint16_t check;
+};
+
+// Worked out once per configuration, so that a frame needs no division.
+struct OutputRange {
+  uint16_t lowUs, highUs;            // the pulse never leaves this range
+  uint16_t gainLow, gainHigh;        // 256 = 1:1, below and above the centre
 };
 
 // EEPROM layout of firmware 3.0 to 3.2. Only read, to take over its settings.
@@ -79,11 +111,13 @@ const ScanMode SCAN_MODES[] = {
 const uint8_t SBUS_SCAN_MODE = 3;
 
 // ---- State -----------------------------------------------------------------
-const uint8_t CFG_MAGIC[4]    = {'R', 'C', 'E', 0x03};
+const uint8_t CFG_MAGIC[4]    = {'R', 'C', 'E', 0x04};
+const uint8_t CFG_MAGIC_V3[4] = {'R', 'C', 'E', 0x03};
 const uint8_t CFG_MAGIC_V2[4] = {'R', 'C', 'E', 0x02};
 const uint8_t DEFAULT_PINS[MAX_OUTPUTS] = {2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 15, 16};
 
 ExpanderConfig cfg;
+OutputRange range[MAX_OUTPUTS];
 Servo    servos[MAX_OUTPUTS];
 bool     servoAttached[MAX_OUTPUTS];
 uint16_t lastWrittenUs[MAX_OUTPUTS];
@@ -103,10 +137,67 @@ uint32_t lastByteMs = 0;
 uint32_t lastSrxlTickMs = 0;
 uint32_t lastChannelMs = 0;
 bool     srxlGotChannels = false;
+bool     failsafeActive = false;
 
-char     usbCmdBuf[224];
-uint8_t  usbCmdIdx = 0;
+bool     testActive = false;         // outputs are moved by the app, not by a receiver
+uint32_t lastTestMs = 0;
+
+RestartMemory restartMemory __attribute__((section(".noinit")));
+bool     positionsRestored = false;  // restarted, no channel data since
+
+char     usbCmdBuf[400];
+uint16_t usbCmdIdx = 0;
 bool     usbCmdOverflow = false;
+
+// ---- Watchdog --------------------------------------------------------------
+// If loop() hangs for 0.5 s, the chip restarts and the servos go back to their
+// last position. The interrupt before the restart stores the positions, so they
+// are never used after an ordinary power-up.
+const uint8_t WATCHDOG_MODE = _BV(WDIE) | _BV(WDE) | _BV(WDP2) | _BV(WDP0); // 0.5 s
+const uint8_t WATCHDOG_BITS = WATCHDOG_MODE | _BV(WDP3) | _BV(WDP1);
+
+// After a watchdog restart the watchdog keeps running with 15 ms. Most bootloaders
+// switch it off, but do not rely on that. Runs before setup().
+void stopWatchdogEarly() __attribute__((naked, used, section(".init3")));
+void stopWatchdogEarly() {
+  MCUSR = 0;
+  wdt_disable();
+}
+
+void detachOutputs();
+
+uint16_t restartCheck() {
+  uint16_t sum = 0x5AC3;
+  for (uint8_t i = 0; i < MAX_OUTPUTS; i++) sum = (sum << 1 | sum >> 15) ^ restartMemory.us[i];
+  return sum;
+}
+
+ISR(WDT_vect) {
+  for (uint8_t i = 0; i < MAX_OUTPUTS; i++) {
+    restartMemory.us[i] = (servoAttached[i] && !testActive) ? lastWrittenUs[i] : 0;
+  }
+  restartMemory.check = restartCheck();
+  interrupts();
+  detachOutputs();                   // finish running pulses, then all pins LOW
+  wdt_enable(WDTO_15MS);             // restart now. Should this hang as well, the
+  wdt_reset();                       // chip restarts after another 0.5 s.
+  while (true) {}
+}
+
+// The Arduino core uses the watchdog too: a 120 ms period without the interrupt
+// starts the bootloader for an upload. That one must be left to run out.
+void feedWatchdog() {
+  uint8_t mode = WDTCSR & WATCHDOG_BITS;
+  if (mode == WATCHDOG_MODE) {
+    wdt_reset();
+  } else if (!(mode & _BV(WDE))) {   // not running yet
+    noInterrupts();
+    wdt_reset();
+    WDTCSR = _BV(WDCE) | _BV(WDE);
+    WDTCSR = WATCHDOG_MODE;
+    interrupts();
+  }
+}
 
 // ---- Configuration / EEPROM ------------------------------------------------
 bool isValidProMicroPin(int p) {
@@ -126,13 +217,18 @@ uint8_t calcConfigChecksum(const ExpanderConfig& c) {
 
 // Everything in range, and no pin used by two active outputs.
 bool isConfigUsable(const ExpanderConfig& c) {
-  if (c.numChannels < 1 || c.numChannels > MAX_OUTPUTS || c.holdOnFailsafe > 1) return false;
+  if (c.numChannels < 1 || c.numChannels > MAX_OUTPUTS) return false;
   if (c.sbusEnabled > 1 || (c.reverseMask >> MAX_OUTPUTS) != 0) return false;
   if (c.srxl2Travel != TRAVEL_NORMAL && c.srxl2Travel != TRAVEL_WIDE) return false;
   for (uint8_t i = 0; i < MAX_OUTPUTS; i++) {
     if (!isValidProMicroPin(c.pins[i])) return false;
     if (c.channels[i] < 1 || c.channels[i] > MAX_CHANNELS) return false;
     if (c.trimUs[i] < -TRIM_MAX_US || c.trimUs[i] > TRIM_MAX_US) return false;
+    uint16_t centre = PULSE_NEUTRAL_US + c.trimUs[i];
+    uint16_t lo = c.minUs[i], hi = c.maxUs[i], fs = c.failsafeUs[i];
+    if (lo != 0 && (lo < PULSE_MIN_US || lo > centre)) return false;
+    if (hi != 0 && (hi > PULSE_MAX_US || hi < centre)) return false;
+    if (fs > FAILSAFE_CENTRE && (fs < PULSE_MIN_US || fs > PULSE_MAX_US)) return false;
     if (i >= c.numChannels) continue;
     for (uint8_t j = 0; j < i; j++) {
       if (c.pins[j] == c.pins[i]) return false;
@@ -143,7 +239,6 @@ bool isConfigUsable(const ExpanderConfig& c) {
 
 void setDefaultConfig() {
   cfg.numChannels = 5;
-  cfg.holdOnFailsafe = 1;
   cfg.sbusEnabled = 0;
   cfg.srxl2Travel = TRAVEL_NORMAL;
   cfg.reverseMask = 0;
@@ -151,13 +246,47 @@ void setDefaultConfig() {
     cfg.pins[i] = DEFAULT_PINS[i];
     cfg.channels[i] = 9 + i;
     cfg.trimUs[i] = 0;
+    cfg.minUs[i] = cfg.maxUs[i] = 0;
+    cfg.failsafeUs[i] = FAILSAFE_HOLD;
   }
 }
 
 void saveConfigToEEPROM() {
   memcpy(cfg.magic, CFG_MAGIC, sizeof(CFG_MAGIC));
   cfg.checksum = calcConfigChecksum(cfg);
-  EEPROM.put(0, cfg);                // writes only bytes that changed
+  const uint8_t* raw = (const uint8_t*)&cfg;
+  for (uint8_t i = 0; i < sizeof(cfg); i++) {
+    EEPROM.update(i, raw[i]);        // writes only bytes that changed, 3.4 ms each
+    feedWatchdog();
+  }
+}
+
+// Up to firmware 3.3 there was one failsafe choice for all outputs.
+void setFailsafeForAll(ExpanderConfig& c, bool hold) {
+  for (uint8_t i = 0; i < MAX_OUTPUTS; i++) c.failsafeUs[i] = hold ? FAILSAFE_HOLD : FAILSAFE_CENTRE;
+}
+
+bool holdsOnAllOutputs(const ExpanderConfig& c) {
+  for (uint8_t i = 0; i < MAX_OUTPUTS; i++) if (c.failsafeUs[i] != FAILSAFE_HOLD) return false;
+  return true;
+}
+
+// Firmware 3.3: everything stays, the end points are new.
+bool migrateConfigV3() {
+  ConfigV3 old;
+  EEPROM.get(0, old);
+  if (memcmp(old.magic, CFG_MAGIC_V3, sizeof(CFG_MAGIC_V3)) != 0 ||
+      old.checksum != xorChecksum(&old, offsetof(ConfigV3, checksum))) return false;
+  setDefaultConfig();
+  cfg.numChannels = old.numChannels;
+  setFailsafeForAll(cfg, old.holdOnFailsafe);
+  memcpy(cfg.pins, old.pins, sizeof(cfg.pins));
+  memcpy(cfg.channels, old.channels, sizeof(cfg.channels));
+  cfg.sbusEnabled = old.sbusEnabled;
+  cfg.srxl2Travel = old.srxl2Travel;
+  cfg.reverseMask = old.reverseMask;
+  memcpy(cfg.trimUs, old.trimUs, sizeof(cfg.trimUs));
+  return isConfigUsable(cfg);
 }
 
 // Settings of firmware 3.0 to 3.2: pins, channels and failsafe stay, the rest is new.
@@ -168,33 +297,61 @@ bool migrateConfigV2() {
       old.checksum != xorChecksum(&old, offsetof(ConfigV2, checksum))) return false;
   setDefaultConfig();
   cfg.numChannels = old.numChannels;
-  cfg.holdOnFailsafe = old.holdOnFailsafe ? 1 : 0;
+  setFailsafeForAll(cfg, old.holdOnFailsafe);
   memcpy(cfg.pins, old.pins, sizeof(cfg.pins));
   memcpy(cfg.channels, old.channels, sizeof(cfg.channels));
   return isConfigUsable(cfg);
 }
 
+// A weak supply at power-up can spoil a read, so try again. Unreadable settings are
+// never overwritten here: the factory setting then only applies until the next start.
 void loadConfigFromEEPROM() {
-  EEPROM.get(0, cfg);
-  if (memcmp(cfg.magic, CFG_MAGIC, sizeof(CFG_MAGIC)) == 0 &&
-      cfg.checksum == calcConfigChecksum(cfg) && isConfigUsable(cfg)) return;
-  if (!migrateConfigV2()) setDefaultConfig();
-  saveConfigToEEPROM();
+  for (uint8_t attempt = 0; attempt < 5; attempt++) {
+    if (attempt) delay(10);
+    EEPROM.get(0, cfg);
+    if (memcmp(cfg.magic, CFG_MAGIC, sizeof(CFG_MAGIC)) == 0 &&
+        cfg.checksum == calcConfigChecksum(cfg) && isConfigUsable(cfg)) return;
+    if (migrateConfigV3() || migrateConfigV2()) {
+      saveConfigToEEPROM();
+      return;
+    }
+  }
+  setDefaultConfig();
 }
 
 // ---- Servo outputs ---------------------------------------------------------
-// Channel value -> pulse on the pin: reverse around 1500 us, then shift the centre.
+// End points: full stick (1500 us +/- the servo travel setting) lands exactly on
+// minUs or maxUs, and nothing goes beyond. Standard passes the signal through.
+uint16_t rangeGain(uint16_t distance) {
+  return ((uint32_t)distance * 256 + cfg.srxl2Travel / 2) / cfg.srxl2Travel;
+}
+
+void prepareRanges() {
+  for (uint8_t i = 0; i < MAX_OUTPUTS; i++) {
+    uint16_t centre = PULSE_NEUTRAL_US + cfg.trimUs[i];
+    uint16_t lo = cfg.minUs[i], hi = cfg.maxUs[i];
+    range[i].lowUs    = lo ? lo : PULSE_MIN_US;
+    range[i].highUs   = hi ? hi : PULSE_MAX_US;
+    range[i].gainLow  = lo ? rangeGain(centre - lo) : 256;
+    range[i].gainHigh = hi ? rangeGain(hi - centre) : 256;
+  }
+}
+
+// Channel value -> pulse on the pin: reverse around 1500 us, scale to the end
+// points, shift the centre.
 uint16_t outputPulse(uint8_t i, uint16_t channelUs) {
-  int us = channelUs;
-  if (cfg.reverseMask & (1U << i)) us = 2 * PULSE_NEUTRAL_US - us;
-  us += cfg.trimUs[i];
-  return constrain(us, PULSE_MIN_US, PULSE_MAX_US);
+  const OutputRange& r = range[i];
+  int d = (int)channelUs - PULSE_NEUTRAL_US;
+  if (cfg.reverseMask & (1U << i)) d = -d;
+  int us = PULSE_NEUTRAL_US + cfg.trimUs[i];
+  if (d < 0) us -= (int)(((uint32_t)(uint16_t)-d * r.gainLow) >> 8);
+  else       us += (int)(((uint32_t)(uint16_t)d * r.gainHigh) >> 8);
+  return constrain(us, (int)r.lowUs, (int)r.highUs);
 }
 
 // An output stays silent until its channel has been received once. That way no
 // servo jumps to centre and no ESC sees half throttle at power-up.
-void writeOutput(uint8_t i, uint16_t channelUs) {
-  uint16_t us = outputPulse(i, channelUs);
+void writeOutput(uint8_t i, uint16_t us) {
   if (!servoAttached[i]) {
     servos[i].writeMicroseconds(us); // value first, so the first pulse is right
     servos[i].attach(cfg.pins[i]);
@@ -230,30 +387,71 @@ void detachOutputs() {
   }
 }
 
-void applyServoConfig() {
-  detachOutputs();
+// Receiver reports failsafe, or the signal has gone: every output holds, moves to
+// its centre or to its own failsafe position. Silent outputs stay silent.
+void applyFailsafe() {
+  if (testActive) return;
+  positionsRestored = false;
+  failsafeActive = true;
+  for (uint8_t i = 0; i < cfg.numChannels; i++) {
+    uint16_t us = cfg.failsafeUs[i];
+    if (!servoAttached[i] || us == FAILSAFE_HOLD) continue;
+    if (us == FAILSAFE_CENTRE) us = PULSE_NEUTRAL_US + cfg.trimUs[i];
+    writeOutput(i, constrain(us, range[i].lowUs, range[i].highUs));
+  }
+}
+
+// After a watchdog restart: same positions as before. If no channel data arrives
+// within the usual time, failsafe applies, see serviceReceiver().
+void restorePositions() {
+  if (restartMemory.check == restartCheck()) {
+    for (uint8_t i = 0; i < cfg.numChannels; i++) {
+      uint16_t us = restartMemory.us[i];
+      if (us < PULSE_MIN_US || us > PULSE_MAX_US) continue;
+      writeOutput(i, us);
+      positionsRestored = true;
+    }
+  }
+  restartMemory.check = ~restartCheck(); // use them only once
+}
+
+// Outputs must be stopped before cfg changes and started with this afterwards.
+void startOutputs() {
+  prepareRanges();
   for (uint8_t i = 0; i < cfg.numChannels; i++) {
     uint16_t us = liveChannelUs[cfg.channels[i] - 1];
-    if (us != 0) writeOutput(i, us);
+    if (us != 0) writeOutput(i, outputPulse(i, us));
   }
+  if (failsafeActive) applyFailsafe();
 }
 
 void writeChannelPulse(uint8_t chZeroBased, int us) {
   if (chZeroBased >= MAX_CHANNELS) return;
+  if (testActive) stopTest();        // a real signal always wins
+  failsafeActive = positionsRestored = false;
   us = constrain(us, PULSE_MIN_US, PULSE_MAX_US);
   liveChannelUs[chZeroBased] = (uint16_t)us;
   for (uint8_t i = 0; i < cfg.numChannels; i++) {
-    if (cfg.channels[i] == chZeroBased + 1) writeOutput(i, (uint16_t)us);
+    if (cfg.channels[i] == chZeroBased + 1) writeOutput(i, outputPulse(i, (uint16_t)us));
   }
 }
 
-// Receiver reports failsafe, or the signal has gone: hold, or drive to 1500 us
-// (plus the centre shift of the output).
-void applyFailsafe() {
-  if (cfg.holdOnFailsafe) return;
-  for (uint8_t i = 0; i < cfg.numChannels; i++) {
-    if (servoAttached[i]) writeChannelPulse(cfg.channels[i] - 1, PULSE_NEUTRAL_US);
-  }
+// ---- Output test without a receiver ----------------------------------------
+void startTest() {
+  detachOutputs();
+  memset(liveChannelUs, 0, sizeof(liveChannelUs)); // old values must not come back later
+  failsafeActive = positionsRestored = false;
+  testActive = true;
+}
+
+void stopTest() {
+  if (!testActive) return;
+  detachOutputs();
+  testActive = false;
+}
+
+void serviceTest() {
+  if (testActive && millis() - lastTestMs > TEST_TIMEOUT_MS) stopTest();
 }
 
 const __FlashStringHelper* getProtocolName() {
@@ -507,6 +705,8 @@ void serviceReceiver() {
       applyFailsafe();
       startScanMode(scanMode, FIRST_DWELL_MS); // most likely the same receiver returns
     }
+  } else if (positionsRestored && now > LINK_TIMEOUT_MS) {
+    applyFailsafe();
   } else if (now - scanStartMs > scanDwellMs) {
     uint8_t next = (scanMode + 1) % (cfg.sbusEnabled ? SBUS_SCAN_MODE + 1 : SBUS_SCAN_MODE);
     startScanMode(next, next == 0 ? SCAN_DWELL_115K_MS : SCAN_DWELL_OTHER_MS);
@@ -515,19 +715,24 @@ void serviceReceiver() {
 
 // ---- USB command line (115200 baud, one command per line) ------------------
 // Same command set as RC_Expander_Configurator.exe.
-// PING      -> PONG|RCE_V3.3
-// GET_CFG   -> CFG|count|hold|protocol|pin:ch,...|travel|sbus|reverse:trim,...
-// SET_CFG|count|hold|pin:ch,...[|travel|sbus|reverse:trim,...]
-//           -> OK|SAVED or ERR|reason. Without the last three fields (app 3.5
-//              and older) those settings stay as they are.
-// GET_LIVE  -> LIVE|protocol|us1,...,us20   received channels, 0 = not received
+// PING      -> PONG|RCE_V3.4
+// GET_CFG   -> CFG|count|hold|protocol|pin:ch,...|travel|sbus|reverse:trim,...|min:max:failsafe,...
+// SET_CFG|count|hold|pin:ch,...[|travel|sbus|reverse:trim,...[|min:max:failsafe,...]]
+//           -> OK|SAVED or ERR|reason. Fields left out (older apps) keep their
+//              settings. hold counts only without the last field: 1 = all outputs
+//              hold, 0 = all outputs move to centre.
+// GET_LIVE  -> LIVE|protocol|us1,...,us20|state   channels, 0 = not received
+//              state: 0 = normal, 1 = failsafe, 2 = test
+// TEST|us1,...,us12 -> OK|TEST or ERR|SIGNAL. Moves outputs without a receiver,
+//              0 = leave alone. Ends after 1 s without repeat, or with TEST|OFF.
 // RESET_DEF -> OK|SAVED
-// GET_CFG always lists 12 outputs. travel: 400 or 500, trim: -200..200 us.
+// GET_CFG always lists 12 outputs. travel: 400 or 500, trim: -200..200 us,
+// min/max: 0 = standard, failsafe: 0 = hold, 1 = centre, else a pulse in us.
 void sendConfigResponse() {
   Serial.print(F("CFG|"));
   Serial.print(cfg.numChannels);
   Serial.print('|');
-  Serial.print(cfg.holdOnFailsafe);
+  Serial.print(holdsOnAllOutputs(cfg) ? 1 : 0);
   Serial.print('|');
   Serial.print(getProtocolName());
   Serial.print('|');
@@ -548,6 +753,15 @@ void sendConfigResponse() {
     Serial.print(':');
     Serial.print(cfg.trimUs[i]);
   }
+  Serial.print('|');
+  for (uint8_t i = 0; i < MAX_OUTPUTS; i++) {
+    if (i) Serial.print(',');
+    Serial.print(cfg.minUs[i]);
+    Serial.print(':');
+    Serial.print(cfg.maxUs[i]);
+    Serial.print(':');
+    Serial.print(cfg.failsafeUs[i]);
+  }
   Serial.println();
 }
 
@@ -559,14 +773,15 @@ void sendLiveResponse() {
     if (ch) Serial.print(',');
     Serial.print(liveChannelUs[ch]);
   }
-  Serial.println();
+  Serial.print('|');
+  Serial.println(testActive ? 2 : failsafeActive ? 1 : 0);
 }
 
 void activateAndSaveConfig(const ExpanderConfig& newCfg) {
   detachOutputs();
   cfg = newCfg;
+  startOutputs();                    // first the servos, writing the EEPROM takes a while
   saveConfigToEEPROM();
-  applyServoConfig();
   if (scanMode == SBUS_SCAN_MODE && !cfg.sbusEnabled) { // S.BUS was just switched off
     applyFailsafe();
     activeProtocol = PROTO_SCANNING;
@@ -592,15 +807,16 @@ const __FlashStringHelper* parseConfig(char* args, ExpanderConfig& newCfg) {
   char* tokTravel = strtok(NULL, "|");
   char* tokSbus   = strtok(NULL, "|");
   char* tokExtra  = strtok(NULL, "|");
+  char* tokLimits = strtok(NULL, "|");
   int a, b;
   if (!tokCount || !tokHold || !tokMap) return F("ERR|FORMAT");
-  if (tokTravel && !tokExtra) return F("ERR|FORMAT"); // all three new fields or none
+  if (tokTravel && !tokExtra) return F("ERR|FORMAT"); // all three fields or none
   if (strtok(NULL, "|")) return F("ERR|FORMAT");
 
   if (!parseNumber(tokCount, 1, MAX_OUTPUTS, a)) return F("ERR|COUNT");
   newCfg.numChannels = a;
   if (!parseNumber(tokHold, 0, 1, a)) return F("ERR|FORMAT");
-  newCfg.holdOnFailsafe = a;
+  if (!tokLimits && a != (int)holdsOnAllOutputs(newCfg)) setFailsafeForAll(newCfg, a);
 
   uint8_t idx = 0;
   for (char* pair = strtok(tokMap, ","); pair != NULL; pair = strtok(NULL, ",")) {
@@ -636,7 +852,29 @@ const __FlashStringHelper* parseConfig(char* args, ExpanderConfig& newCfg) {
     }
     if (idx != MAX_OUTPUTS) return F("ERR|PAIR");
   }
-  return isConfigUsable(newCfg) ? NULL : F("ERR|DUPLICATE_PIN");
+
+  if (tokLimits) {
+    idx = 0;
+    for (char* item = strtok(tokLimits, ","); item != NULL; item = strtok(NULL, ",")) {
+      char* second = strchr(item, ':');
+      char* third  = second ? strchr(second + 1, ':') : NULL;
+      if (!third || idx >= MAX_OUTPUTS) return F("ERR|PAIR");
+      *second++ = '\0';
+      *third++  = '\0';
+      if (!parseNumber(item, 0, PULSE_MAX_US, a) || !parseNumber(second, 0, PULSE_MAX_US, b)) return F("ERR|LIMIT");
+      newCfg.minUs[idx] = a;
+      newCfg.maxUs[idx] = b;
+      if (!parseNumber(third, 0, PULSE_MAX_US, a)) return F("ERR|FAILSAFE");
+      newCfg.failsafeUs[idx] = a;
+      idx++;
+    }
+    if (idx != MAX_OUTPUTS) return F("ERR|PAIR");
+  }
+  if (isConfigUsable(newCfg)) return NULL;
+  for (uint8_t i = 1; i < newCfg.numChannels; i++) {
+    for (uint8_t j = 0; j < i; j++) if (newCfg.pins[i] == newCfg.pins[j]) return F("ERR|DUPLICATE_PIN");
+  }
+  return F("ERR|LIMIT");              // end point on the wrong side of the centre, or out of range
 }
 
 void handleSetConfigCommand(char* args) {
@@ -646,15 +884,47 @@ void handleSetConfigCommand(char* args) {
   else activateAndSaveConfig(newCfg);
 }
 
+void handleTestCommand(char* args) {
+  if (strcmp(args, "OFF") == 0) {
+    stopTest();
+    Serial.println(F("OK|TEST"));
+    return;
+  }
+  int us[MAX_OUTPUTS];
+  uint8_t n = 0;
+  for (char* t = strtok(args, ","); t != NULL; t = strtok(NULL, ",")) {
+    if (n >= MAX_OUTPUTS || !parseNumber(t, 0, PULSE_MAX_US, us[n]) || (us[n] != 0 && us[n] < PULSE_MIN_US)) {
+      Serial.println(F("ERR|FORMAT"));
+      return;
+    }
+    n++;
+  }
+  if (n != MAX_OUTPUTS) {
+    Serial.println(F("ERR|FORMAT"));
+    return;
+  }
+  if (activeProtocol != PROTO_SCANNING) { // never against a connected receiver
+    stopTest();
+    Serial.println(F("ERR|SIGNAL"));
+    return;
+  }
+  if (!testActive) startTest();
+  lastTestMs = millis();
+  for (uint8_t i = 0; i < cfg.numChannels; i++) if (us[i] != 0) writeOutput(i, us[i]);
+  Serial.println(F("OK|TEST"));
+}
+
 void handleUsbCommand(char* line) {
   if (strcmp(line, "PING") == 0) {
-    Serial.println(F("PONG|RCE_V3.3"));
+    Serial.println(F("PONG|RCE_V3.4"));
   } else if (strcmp(line, "GET_CFG") == 0) {
     sendConfigResponse();
   } else if (strncmp(line, "SET_CFG|", 8) == 0) {
     handleSetConfigCommand(line + 8);
   } else if (strcmp(line, "GET_LIVE") == 0) {
     sendLiveResponse();
+  } else if (strncmp(line, "TEST|", 5) == 0) {
+    handleTestCommand(line + 5);
   } else if (strcmp(line, "RESET_DEF") == 0) {
     applyDefaults();
   } else {
@@ -691,11 +961,15 @@ void serviceUsb() {
 void setup() {
   Serial.begin(115200);              // never wait for the PC: the model must start without it
   loadConfigFromEEPROM();
+  prepareRanges();
+  restorePositions();
   srxlInitDevice(SRXL_DEVICE_ID, SRXL_DEVICE_PRIORITY, SRXL_DEVICE_INFO, 0x52434531UL);
   startScanMode(0, FIRST_DWELL_MS);
 }
 
 void loop() {
+  feedWatchdog();
   serviceReceiver();
   serviceUsb();
+  serviceTest();
 }
