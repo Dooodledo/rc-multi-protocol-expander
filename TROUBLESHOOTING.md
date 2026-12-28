@@ -58,7 +58,7 @@ Usually the supply voltage drops and the Pro Micro restarts. Check BEC, wire gau
 <details>
 <summary><b>Servo travel is smaller after the update</b></summary>
 
-Since firmware 3.2, ±100 % on SRXL2 gives 1100–1900 µs instead of 1000–2000 µs. For the old travel, set `SRXL2_US_AT_100` to `500` in the sketch.
+Since firmware 3.2, ±100 % on SRXL2 gives 1100–1900 µs instead of 1000–2000 µs. For the old travel, choose **1000–2000 µs** under **Servo travel** in the app (3.6 or newer) and save.
 
 </details>
 

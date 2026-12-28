@@ -12,16 +12,17 @@ Macht aus dem seriellen Bus eines RC-Empfängers 1 bis 12 Servo-Ausgänge (PWM),
 
 ## Funktionen
 
-- Erkennt das Protokoll selbst: Spektrum SRXL2, Graupner SUMD, Multiplex SRXL, Jeti EX Bus. Futaba S.BUS / S.BUS2 ist optional und braucht einen Inverter.
+- Erkennt das Protokoll selbst: Spektrum SRXL2, Graupner SUMD, Multiplex SRXL, Jeti EX Bus. Futaba S.BUS / S.BUS2 lässt sich in der App einschalten und braucht einen Inverter.
 - Bis zu 12 Ausgänge, jeder frei einem von 20 Kanälen zugeordnet
 - Ausgänge bleiben stumm, bis ihr Kanal empfangen wurde
+- Richtung, Mitte und Servoweg einstellbar
 - Failsafe: letzte Position halten oder auf 1500 µs fahren
 - Windows-App auf Deutsch und Englisch mit Live-Anzeige
 - Die App spielt die Firmware selbst auf, ohne Arduino IDE
 
 ## Sicherheit
 
-> **Status: experimentell.** Aufspielen und Grundfunktion wurden auf echter Hardware mit einem Spektrum-Empfänger (SRXL2) getestet. SUMD, Multiplex SRXL, Jeti EX Bus und S.BUS liefen nur in der Simulation. Vor dem ersten Flug alles am Boden und ohne Propeller prüfen.
+> **Status: experimentell.** Aufspielen und Grundfunktion der Vorgängerversion (App 3.5, Firmware 3.2) wurden auf echter Hardware mit einem Spektrum-Empfänger (SRXL2) getestet. SUMD, Multiplex SRXL, Jeti EX Bus und S.BUS liefen nur in der Simulation. Vor dem ersten Flug alles am Boden und ohne Propeller prüfen.
 
 - **Motorregler am Empfänger lassen, nicht am Expander anschließen.** „Halten“ behält das letzte Gas bei, und 1500 µs sind bei den meisten Reglern Halbgas.
 - **Rote Plus-Leitung trennen** (zwischen Empfänger/BEC und Pro Micro), solange USB steckt.
@@ -36,7 +37,7 @@ Benutzung auf eigene Gefahr.
 
 ![SRXL2-Verdrahtung mit BAT43-Diode](docs/images/wiring-srxl2.png)
 
-Der schwarze Ring der Diode zeigt zu TX0. Die anderen Standardprotokolle brauchen nur Signal an RX1 und gemeinsame Masse. Teileliste, Pintabelle, S.BUS-Inverter und Fehlersuche stehen in der [Bauanleitung (PDF, Englisch)](docs/RC_Multi-Protocol_Expander_Guide_v3.2.pdf).
+Der schwarze Ring der Diode zeigt zu TX0. Die anderen Standardprotokolle brauchen nur Signal an RX1 und gemeinsame Masse. Teileliste, Pintabelle, S.BUS-Inverter und Fehlersuche stehen in der [Bauanleitung (PDF, Englisch)](docs/RC_Multi-Protocol_Expander_Guide_v3.3.pdf).
 
 ## Loslegen
 
@@ -59,14 +60,17 @@ Servo setzt aus, kein Signal, Aufspielen klappt nicht? Siehe [Fehlersuche](TROUB
 
 Die Pins 18–21 (A0–A3) sind ebenfalls nutzbar.
 
-## Firmware ändern
+## Einstellungen in der App
 
-`Multi_RC_Expander/Multi_RC_Expander.ino` in der Arduino IDE öffnen, Board **Arduino Leonardo** wählen und bei Bedarf die Bibliothek **Servo** installieren. Wichtige Schalter oben im Sketch:
-
-| Schalter | Bedeutung |
+| Einstellung | Bedeutung |
 |---|---|
-| `ENABLE_FUTABA_SBUS` | `1` schaltet S.BUS / S.BUS2 dazu |
-| `SRXL2_US_AT_100` | Servoweg bei ±100 %: `400` = 1100–1900 µs, `500` = 1000–2000 µs |
+| Aktive Ausgänge, Pins, Kanäle | Welcher Empfängerkanal auf welchem Pin liegt |
+| Bei Signalverlust | Letzte Position halten oder auf Mitte fahren |
+| Servoweg (Spektrum) | 1100–1900 µs oder 1000–2000 µs bei ±100 % |
+| Futaba S.BUS | Ab Werk aus. Braucht den [Inverter](docs/RC_Multi-Protocol_Expander_Guide_v3.3.pdf) |
+| Richtung, Mitte | Ausgang umkehren, Mitte um bis zu ±200 µs verschieben |
+
+Am Code musst du nichts ändern. Entwickler finden den Sketch in `Multi_RC_Expander/` und Hinweise zum Bauen in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Fremder Code
 

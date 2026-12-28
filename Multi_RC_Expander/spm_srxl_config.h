@@ -1,4 +1,4 @@
-// spm_srxl_config.h - Multi_RC_Expander v3.2
+// spm_srxl_config.h - Multi_RC_Expander v3.3
 // Included automatically by spm_srxl.h (after its typedefs). Do not include it yourself.
 #ifndef _SRXL_CONFIG_H_
 #define _SRXL_CONFIG_H_

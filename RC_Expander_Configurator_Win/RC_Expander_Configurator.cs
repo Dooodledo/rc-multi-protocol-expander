@@ -1,4 +1,4 @@
-﻿// RC Expander Configurator v3.5 (enthaelt Firmware v3.2)
+﻿// RC Expander Configurator v3.6 (enthaelt Firmware v3.3)
 // Laeuft mit .NET Framework 4.x und dem in Windows enthaltenen C#-Compiler (C# 5).
 using System;
 using System.Collections.Generic;
@@ -133,6 +133,34 @@ namespace RCExpanderConfigurator
               "Hold last position" },
             { "Auf Mitte fahren (1500 µs)",
               "Move to centre (1500 µs)" },
+            { "Servoweg (Spektrum)",
+              "Servo travel (Spektrum)" },
+            { "1100–1900 µs (Standard)",
+              "1100–1900 µs (standard)" },
+            { "1000–2000 µs",
+              "1000–2000 µs" },
+            { "Futaba S.BUS",
+              "Futaba S.BUS" },
+            { "Aus",
+              "Off" },
+            { "An (Inverter nötig)",
+              "On (inverter required)" },
+            { "Richtung",
+              "Direction" },
+            { "Mitte",
+              "Centre" },
+            { "Normal",
+              "Normal" },
+            { "Umgekehrt",
+              "Reversed" },
+            { "Kanal",
+              "Channel" },
+            { "Signal vom Empfänger",
+              "Signal from receiver" },
+            { "Servoweg, S.BUS, Richtung und Mitte brauchen Firmware 3.3. Sie gibt es unter „Firmware“.",
+              "Servo travel, S.BUS, direction and centre need firmware 3.3, available under “Firmware”." },
+            { "Diese Datei enthält auch Servoweg, S.BUS, Richtung und Mitte. Die Firmware auf dem Expander kennt das noch nicht, deshalb wurde nur die Belegung übernommen.",
+              "This file also contains servo travel, S.BUS, direction and centre. The firmware on the expander does not support these yet, so only pins, channels and failsafe were loaded." },
             { "Neu laden",
               "Reload" },
             { "Werkseinstellung",
@@ -153,8 +181,8 @@ namespace RCExpanderConfigurator
               "Save to file" },
             { "Auswählen",
               "Browse" },
-            { "Expander-Firmware 3.2 aufspielen",
-              "Install expander firmware 3.2" },
+            { "Expander-Firmware 3.3 aufspielen",
+              "Install expander firmware 3.3" },
             { "Ist in der App enthalten, die Arduino IDE wird nicht gebraucht. Die gespeicherte Belegung bleibt erhalten.",
               "Included in this app, no Arduino IDE needed. Your saved configuration is kept." },
             { "Jetzt aufspielen",
@@ -173,8 +201,8 @@ namespace RCExpanderConfigurator
               "A pin is used twice. Every active output needs its own pin." },
             { "Geändert, aber noch nicht auf dem Expander gespeichert.",
               "Changed, but not yet saved to the expander." },
-            { "Auf dem Expander läuft eine andere Firmware ({0}). Version 3.2 gibt es unter „Firmware“.",
-              "The expander runs a different firmware ({0}). Version 3.2 is available under “Firmware”." },
+            { "Auf dem Expander läuft eine andere Firmware ({0}). Version 3.3 gibt es unter „Firmware“.",
+              "The expander runs a different firmware ({0}). Version 3.3 is available under “Firmware”." },
             { "Verbinden",
               "Connect" },
             { "Trennen",
@@ -209,8 +237,8 @@ namespace RCExpanderConfigurator
               "The expander sent an unreadable configuration:\n{0}" },
             { "Ungespeicherte Änderungen verwerfen und vom Expander neu laden?",
               "Discard unsaved changes and reload from the expander?" },
-            { "Auf Werkseinstellung zurücksetzen?\n\n5 Ausgänge, Pin 2–6 auf Kanal 9–13, letzte Position halten.\nDas gilt sofort auf dem Expander.",
-              "Reset to factory settings?\n\n5 outputs, pins 2–6 on channels 9–13, hold last position.\nThis takes effect on the expander immediately." },
+            { "Auf Werkseinstellung zurücksetzen?\n\n5 Ausgänge, Pin 2–6 auf Kanal 9–13, letzte Position halten. Servoweg, S.BUS, Richtung und Mitte ebenfalls.\nDas gilt sofort auf dem Expander.",
+              "Reset to factory settings?\n\n5 outputs, pins 2–6 on channels 9–13, hold last position. Also servo travel, S.BUS, direction and centre.\nThis takes effect on the expander immediately." },
             { "Zurücksetzen hat nicht geklappt: {0}",
               "Reset failed: {0}" },
             { "Gespeichert. Die Belegung ist sofort aktiv.",
@@ -231,20 +259,22 @@ namespace RCExpanderConfigurator
               "This is not a valid expander configuration." },
             { "Vorher prüfen:\n•  Pro Micro in der Version 5 V / 16 MHz (nicht 3,3 V)\n•  Rote Plus-Leitung zum Pro Micro getrennt\n•  Propeller abgenommen",
               "Check first:\n•  Pro Micro is the 5 V / 16 MHz version (not 3.3 V)\n•  Red + wire to the Pro Micro is disconnected\n•  Propeller is removed" },
-            { "Auf {0} steckt ein Pro Micro ohne Programm.\n\nExpander-Firmware 3.2 jetzt aufspielen?",
-              "There is a Pro Micro without a program on {0}.\n\nInstall expander firmware 3.2 now?" },
-            { "Auf {0} steckt ein Arduino (ATmega32U4), auf dem die Expander-Firmware nicht läuft.\n\nExpander-Firmware 3.2 jetzt aufspielen? Das Programm, das dort jetzt läuft, wird überschrieben.",
-              "The Arduino (ATmega32U4) on {0} is not running the expander firmware.\n\nInstall expander firmware 3.2 now? The program running there will be overwritten." },
-            { "Auf dem Expander an {0} läuft eine ältere Firmware.\n\nAuf Version 3.2 aktualisieren? Die Belegung bleibt erhalten. Bei Spektrum wird der Servoweg kleiner: ±100 % sind dann 1100–1900 µs statt 1000–2000 µs.",
-              "The expander on {0} runs an older firmware.\n\nUpdate to version 3.2? Your configuration is kept. With Spektrum the servo travel becomes smaller: ±100 % is then 1100–1900 µs instead of 1000–2000 µs." },
+            { "Auf {0} steckt ein Pro Micro ohne Programm.\n\nExpander-Firmware 3.3 jetzt aufspielen?",
+              "There is a Pro Micro without a program on {0}.\n\nInstall expander firmware 3.3 now?" },
+            { "Auf {0} steckt ein Arduino (ATmega32U4), auf dem die Expander-Firmware nicht läuft.\n\nExpander-Firmware 3.3 jetzt aufspielen? Das Programm, das dort jetzt läuft, wird überschrieben.",
+              "The Arduino (ATmega32U4) on {0} is not running the expander firmware.\n\nInstall expander firmware 3.3 now? The program running there will be overwritten." },
+            { "Auf dem Expander an {0} läuft eine ältere Firmware.\n\nAuf Version 3.3 aktualisieren? Die Belegung bleibt erhalten.",
+              "The expander on {0} runs an older firmware.\n\nUpdate to version 3.3? Your configuration is kept." },
+            { "\n\nBei Spektrum sind ±100 % danach 1100–1900 µs statt 1000–2000 µs. Das lässt sich in der App unter „Servoweg“ umstellen.",
+              "\n\nWith Spektrum, ±100 % is then 1100–1900 µs instead of 1000–2000 µs. You can change this in the app under “Servo travel”." },
             { "Das Gerät an {0} ist nicht mehr angesteckt.",
               "The device on {0} is no longer plugged in." },
             { "Kein eindeutiger Pro Micro gefunden. Bitte anstecken oder oben den Port auswählen.",
               "No single Pro Micro found. Plug it in or choose the port at the top." },
             { "{0} auf {1} aufspielen? Das vorhandene Programm wird überschrieben.\n\n{2}",
               "Install {0} on {1}? The existing program will be overwritten.\n\n{2}" },
-            { "Expander-Firmware 3.2",
-              "expander firmware 3.2" },
+            { "Expander-Firmware 3.3",
+              "expander firmware 3.3" },
             { "In dieser App fehlt die Firmware. Bitte mit Build_EXE.bat neu erstellen.",
               "The firmware is missing from this app. Please rebuild it with Build_EXE.bat." },
             { "Der Bootloader hat sich nicht gemeldet, es wurde nichts verändert. Nochmal starten und dabei RST zweimal kurz mit GND verbinden.",
@@ -1106,8 +1136,9 @@ namespace RCExpanderConfigurator
     {
         const int Rows = 12;
         const string AutoPort = "Automatisch";
-        const string CurrentFirmware = "RCE_V3.2";
-        const string OldFirmware = "RCE_V2"; // so melden sich alle Staende bis v3.0
+        const string CurrentFirmware = "RCE_V3.3";
+        const string FirmwareV30 = "RCE_V2"; // so melden sich alle Staende bis v3.0
+        const string FirmwareV32 = "RCE_V3.2";
         static readonly int[] DefaultPins = { 2, 3, 4, 5, 6, 7, 8, 9, 10, 14, 15, 16 };
 
         readonly DeviceLink link;
@@ -1115,12 +1146,13 @@ namespace RCExpanderConfigurator
 
         StatusDot dot;
         Label lblStatus, lblSignal, lblHint;
-        DarkCombo cmbPort, cmbCount, cmbFailsafe;
+        DarkCombo cmbPort, cmbCount, cmbFailsafe, cmbTravel, cmbSbus;
         Button btnConnect, btnNavOut, btnNavFw, btnSave, btnReload, btnDefaults;
         Panel pageOut, pageFw;
         readonly Panel[] rowPanel = new Panel[Rows];
         readonly Label[] rowName = new Label[Rows], rowUs = new Label[Rows];
         readonly DarkCombo[] rowPin = new DarkCombo[Rows], rowCh = new DarkCombo[Rows];
+        readonly DarkCombo[] rowDir = new DarkCombo[Rows], rowTrim = new DarkCombo[Rows];
         readonly LiveBar[] rowBar = new LiveBar[Rows];
         TextBox txtSketch, txtCli, txtLog;
         Button btnFlash, btnFlashFile, btnFlashSketch;
@@ -1130,6 +1162,7 @@ namespace RCExpanderConfigurator
 
         LinkState linkState = LinkState.Off;
         string firmware = "", linkPort = "";
+        bool extended = true; // Expander kennt Servoweg, S.BUS, Richtung und Mitte (ab 3.3)
         bool loading, dirty, flashing, asking, portListUpdating;
         int[] live = new int[20];
         string proto = "";
@@ -1301,24 +1334,30 @@ namespace RCExpanderConfigurator
         {
             Panel top = MakePanel(pageOut, 20, 0, 860, 66, Theme.Panel);
             MakeLabel(top, "Aktive Ausgänge", 14, 6, 130, 20, Theme.Muted);
-            cmbCount = MakeCombo(top, 14, 29, 120);
+            cmbCount = MakeCombo(top, 14, 29, 130);
             for (int i = 1; i <= Rows; i++) cmbCount.Items.Add(new Option(i, i == 1 ? "1 Ausgang" : i + " Ausgänge"));
             cmbCount.SelectedIndex = 4;
-            MakeLabel(top, "Bei Signalverlust", 150, 6, 200, 20, Theme.Muted);
-            cmbFailsafe = MakeCombo(top, 150, 29, 210);
+            MakeLabel(top, "Bei Signalverlust", 160, 6, 220, 20, Theme.Muted);
+            cmbFailsafe = MakeCombo(top, 160, 29, 220);
             cmbFailsafe.Items.Add(new Option(1, "Letzte Position halten"));
             cmbFailsafe.Items.Add(new Option(0, "Auf Mitte fahren (1500 µs)"));
             cmbFailsafe.SelectedIndex = 0;
-            cmbCount.SelectedIndexChanged += delegate { Edited(); };
-            cmbFailsafe.SelectedIndexChanged += delegate { Edited(); };
+            MakeLabel(top, "Servoweg (Spektrum)", 396, 6, 210, 20, Theme.Muted);
+            cmbTravel = MakeCombo(top, 396, 29, 210);
+            cmbTravel.Items.Add(new Option(400, "1100–1900 µs (Standard)"));
+            cmbTravel.Items.Add(new Option(500, "1000–2000 µs"));
+            cmbTravel.SelectedIndex = 0;
+            MakeLabel(top, "Futaba S.BUS", 622, 6, 224, 20, Theme.Muted);
+            cmbSbus = MakeCombo(top, 622, 29, 224);
+            cmbSbus.Items.Add(new Option(0, "Aus"));
+            cmbSbus.Items.Add(new Option(1, "An (Inverter nötig)"));
+            cmbSbus.SelectedIndex = 0;
+            foreach (DarkCombo c in new DarkCombo[] { cmbCount, cmbFailsafe, cmbTravel, cmbSbus })
+                c.SelectedIndexChanged += delegate { Edited(); };
 
-            btnReload = MakeButton(top, "Neu laden", 436, 27, 94, 30, Theme.Input, delegate { ReloadClicked(); });
-            btnDefaults = MakeButton(top, "Werkseinstellung", 538, 27, 128, 30, Theme.Input, delegate { DefaultsClicked(); });
-            btnSave = MakeButton(top, "Auf Expander speichern", 674, 27, 172, 30, Theme.Blue, delegate { SaveClicked(); });
-
-            string[] heads = { "Ausgang", "Pin am Pro Micro", "Kanal vom Sender", "Live-Signal" };
-            int[] hx = { 34, 134, 312, 466 }, hw = { 96, 170, 146, 316 };
-            for (int i = 0; i < heads.Length; i++) MakeLabel(pageOut, heads[i], hx[i], 72, hw[i], 22, Theme.Muted);
+            string[] heads = { "Ausgang", "Pin am Pro Micro", "Kanal", "Richtung", "Mitte", "Signal vom Empfänger" };
+            int[] hx = { 34, 118, 272, 380, 496, 606 }, hw = { 80, 146, 100, 108, 96, 200 };
+            for (int i = 0; i < heads.Length; i++) MakeLabel(pageOut, heads[i], hx[i], 70, hw[i], 22, Theme.Muted);
 
             Option[] pins =
             {
@@ -1330,27 +1369,44 @@ namespace RCExpanderConfigurator
             };
             for (int i = 0; i < Rows; i++)
             {
-                Panel p = rowPanel[i] = MakePanel(pageOut, 20, 96 + i * 36, 860, 33, Theme.Panel);
-                rowName[i] = MakeLabel(p, "Servo " + (i + 1), 14, 4, 90, 26, Theme.Text);
+                Panel p = rowPanel[i] = MakePanel(pageOut, 20, 94 + i * 35, 860, 32, Theme.Panel);
+                rowName[i] = MakeLabel(p, "Servo " + (i + 1), 14, 3, 80, 26, Theme.Text);
                 rowName[i].Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-                rowPin[i] = MakeCombo(p, 114, 3, 162);
+                rowPin[i] = MakeCombo(p, 98, 3, 146);
                 rowPin[i].Items.AddRange(pins);
                 Select(rowPin[i], DefaultPins[i]);
-                rowCh[i] = MakeCombo(p, 292, 3, 130);
+                rowCh[i] = MakeCombo(p, 252, 3, 100);
                 for (int c = 1; c <= 20; c++) rowCh[i].Items.Add(new Option(c, "Kanal " + c));
                 Select(rowCh[i], 9 + i);
-                rowPin[i].SelectedIndexChanged += delegate { Edited(); };
-                rowCh[i].SelectedIndexChanged += delegate { Edited(); };
+                rowDir[i] = MakeCombo(p, 360, 3, 108);
+                rowDir[i].Items.Add(new Option(0, "Normal"));
+                rowDir[i].Items.Add(new Option(1, "Umgekehrt"));
+                rowDir[i].SelectedIndex = 0;
+                rowTrim[i] = MakeCombo(p, 476, 3, 96);
+                for (int t = TrimMax; t >= -TrimMax; t -= 5) rowTrim[i].Items.Add(TrimOption(t));
+                Select(rowTrim[i], 0);
+                foreach (DarkCombo c in new DarkCombo[] { rowPin[i], rowCh[i], rowDir[i], rowTrim[i] })
+                    c.SelectedIndexChanged += delegate { Edited(); };
                 rowBar[i] = new LiveBar();
-                rowBar[i].SetBounds(446, 6, 316, 21);
+                rowBar[i].SetBounds(586, 6, 186, 20);
                 p.Controls.Add(rowBar[i]);
-                rowUs[i] = MakeLabel(p, "–", 772, 4, 78, 26, Theme.Text);
+                rowUs[i] = MakeLabel(p, "–", 778, 3, 72, 26, Theme.Text);
                 rowUs[i].TextAlign = ContentAlignment.MiddleRight;
             }
 
-            lblHint = MakeLabel(pageOut, "", 20, 534, 570, 34, Theme.Muted);
-            MakeButton(pageOut, "Aus Datei laden", 604, 536, 132, 30, Theme.Input, delegate { ImportFile(); });
-            MakeButton(pageOut, "In Datei sichern", 744, 536, 136, 30, Theme.Input, delegate { ExportFile(); });
+            lblHint = MakeLabel(pageOut, "", 20, 514, 860, 24, Theme.Muted);
+            MakeButton(pageOut, "Aus Datei laden", 20, 542, 132, 30, Theme.Input, delegate { ImportFile(); });
+            MakeButton(pageOut, "In Datei sichern", 160, 542, 132, 30, Theme.Input, delegate { ExportFile(); });
+            btnReload = MakeButton(pageOut, "Neu laden", 440, 542, 100, 30, Theme.Input, delegate { ReloadClicked(); });
+            btnDefaults = MakeButton(pageOut, "Werkseinstellung", 548, 542, 140, 30, Theme.Input, delegate { DefaultsClicked(); });
+            btnSave = MakeButton(pageOut, "Auf Expander speichern", 696, 542, 184, 30, Theme.Blue, delegate { SaveClicked(); });
+        }
+
+        const int TrimMax = 200;
+
+        static Option TrimOption(int us)
+        {
+            return new Option(us, (us > 0 ? "+" + us : us < 0 ? "−" + (-us) : "0") + " µs");
         }
 
         TextBox MakePathRow(Control parent, string label, int y, EventHandler browse)
@@ -1369,7 +1425,7 @@ namespace RCExpanderConfigurator
         void BuildFirmwarePage()
         {
             Panel a = MakePanel(pageFw, 20, 0, 860, 142, Theme.Panel);
-            MakeLabel(a, "Expander-Firmware 3.2 aufspielen", 14, 6, 700, 24, Theme.Text).Font =
+            MakeLabel(a, "Expander-Firmware 3.3 aufspielen", 14, 6, 700, 24, Theme.Text).Font =
                 new Font("Segoe UI", 10f, FontStyle.Bold);
             MakeLabel(a, "Ist in der App enthalten, die Arduino IDE wird nicht gebraucht. Die gespeicherte Belegung bleibt erhalten.",
                 14, 32, 832, 24, Theme.Muted);
@@ -1440,8 +1496,11 @@ namespace RCExpanderConfigurator
                 bool on = i < n;
                 rowPin[i].Enabled = on;
                 rowCh[i].Enabled = on;
+                rowDir[i].Enabled = on && extended;
+                rowTrim[i].Enabled = on && extended;
                 rowName[i].ForeColor = on ? Theme.Text : Theme.Dim;
             }
+            cmbTravel.Enabled = cmbSbus.Enabled = extended;
             bool dup = HasDuplicatePins();
             bool connected = linkState == LinkState.Connected && !flashing;
             btnSave.Enabled = connected && dirty && !dup;
@@ -1451,8 +1510,10 @@ namespace RCExpanderConfigurator
 
             if (dup) Hint(L.T("Ein Pin ist doppelt belegt. Jeder aktive Ausgang braucht einen eigenen Pin."), Theme.Red);
             else if (dirty && connected) Hint(L.T("Geändert, aber noch nicht auf dem Expander gespeichert."), Theme.Amber);
+            else if (connected && !extended)
+                Hint(L.T("Servoweg, S.BUS, Richtung und Mitte brauchen Firmware 3.3. Sie gibt es unter „Firmware“."), Theme.Amber);
             else if (connected && firmware != CurrentFirmware)
-                Hint(L.F("Auf dem Expander läuft eine andere Firmware ({0}). Version 3.2 gibt es unter „Firmware“.", firmware), Theme.Amber);
+                Hint(L.F("Auf dem Expander läuft eine andere Firmware ({0}). Version 3.3 gibt es unter „Firmware“.", firmware), Theme.Amber);
             else Hint("", Theme.Muted);
             ShowLive();
         }
@@ -1510,9 +1571,10 @@ namespace RCExpanderConfigurator
             ShowStatus();
             if (s != LinkState.Connected) Array.Clear(live, 0, live.Length);
             // Nach einem Wackler sollen ungespeicherte Eingaben nicht verloren gehen.
-            if (s == LinkState.Connected && !dirty) ReadConfig();
+            if (s == LinkState.Connected) ReadConfig(dirty);
+            else extended = true;
             UpdateRows();
-            if (s == LinkState.Connected && fw == OldFirmware) OfferUpdate(port);
+            if (s == LinkState.Connected && (fw == FirmwareV30 || fw == FirmwareV32)) OfferUpdate(port, fw);
         }
 
         void ShowStatus()
@@ -1613,7 +1675,9 @@ namespace RCExpanderConfigurator
         }
 
         // ---- Konfiguration -------------------------------------------------
-        string BuildConfig()
+        // Aufbau wie SET_CFG der Firmware. Ohne full fehlen die Felder, die erst
+        // Firmware 3.3 kennt.
+        string BuildConfig(bool full)
         {
             StringBuilder sb = new StringBuilder();
             sb.Append(Value(cmbCount)).Append('|').Append(Value(cmbFailsafe)).Append('|');
@@ -1622,13 +1686,22 @@ namespace RCExpanderConfigurator
                 if (i > 0) sb.Append(',');
                 sb.Append(Value(rowPin[i])).Append(':').Append(Value(rowCh[i]));
             }
+            if (!full) return sb.ToString();
+            sb.Append('|').Append(Value(cmbTravel)).Append('|').Append(Value(cmbSbus)).Append('|');
+            for (int i = 0; i < Rows; i++)
+            {
+                if (i > 0) sb.Append(',');
+                sb.Append(Value(rowDir[i])).Append(':').Append(Value(rowTrim[i]));
+            }
             return sb.ToString();
         }
 
         // Prueft alles, bevor etwas uebernommen wird.
-        bool ShowConfig(string count, string hold, string map)
+        // extra: Servoweg, S.BUS, Richtung:Mitte je Ausgang. null = Standardwerte.
+        bool ShowConfig(string count, string hold, string map, string[] extra)
         {
-            int n, h;
+            int n, h, travel = 400, sbus = 0;
+            int[] dir = new int[Rows], trim = new int[Rows];
             string[] pairs = map.Split(',');
             if (!int.TryParse(count, out n) || !int.TryParse(hold, out h) || n < 1 || n > Rows || pairs.Length != Rows) return false;
             int[] pin = new int[Rows], ch = new int[Rows];
@@ -1640,25 +1713,58 @@ namespace RCExpanderConfigurator
                 foreach (object o in rowPin[i].Items) if (((Option)o).Value == pin[i]) known = true;
                 if (!known || ch[i] < 1 || ch[i] > 20) return false;
             }
+            if (extra != null)
+            {
+                string[] more = extra[2].Split(',');
+                if (!int.TryParse(extra[0], out travel) || (travel != 400 && travel != 500) ||
+                    !int.TryParse(extra[1], out sbus) || sbus < 0 || sbus > 1 || more.Length != Rows) return false;
+                for (int i = 0; i < Rows; i++)
+                {
+                    string[] kv = more[i].Split(':');
+                    if (kv.Length != 2 || !int.TryParse(kv[0], out dir[i]) || !int.TryParse(kv[1], out trim[i]) ||
+                        dir[i] < 0 || dir[i] > 1 || Math.Abs((long)trim[i]) > TrimMax) return false;
+                }
+            }
             loading = true;
+            Select(cmbTravel, travel);
+            Select(cmbSbus, sbus);
             Select(cmbCount, n);
             Select(cmbFailsafe, h != 0 ? 1 : 0);
             for (int i = 0; i < Rows; i++)
             {
                 Select(rowPin[i], pin[i]);
                 Select(rowCh[i], ch[i]);
+                Select(rowDir[i], dir[i]);
+                Select(rowTrim[i], trim[i]);
+                if (Value(rowTrim[i]) != trim[i]) // Zwischenwert, z. B. per Seriellem Monitor gesetzt
+                {
+                    rowTrim[i].Items.Add(TrimOption(trim[i]));
+                    Select(rowTrim[i], trim[i]);
+                }
             }
             loading = false;
             return true;
         }
 
-        void ReadConfig()
+        // keepEdits: nur feststellen, was die Firmware kann, Eingaben nicht anfassen
+        void ReadConfig(bool keepEdits)
         {
             link.Send("GET_CFG", delegate(string r)
             {
                 if (r == null) return; // Verbindungsstatus zeigt die Ursache
                 string[] p = r.Split('|');
-                if (p.Length >= 5 && ShowConfig(p[1], p[2], p[4])) dirty = false;
+                bool full = p.Length >= 8;
+                if (keepEdits && p.Length >= 5)
+                {
+                    extended = full;
+                    UpdateRows();
+                    return;
+                }
+                if (p.Length >= 5 && ShowConfig(p[1], p[2], p[4], full ? new string[] { p[5], p[6], p[7] } : null))
+                {
+                    extended = full;
+                    dirty = false;
+                }
                 else Error(L.F("Der Expander hat eine unlesbare Konfiguration geschickt:\n{0}", r));
                 UpdateRows();
             }, "CFG|");
@@ -1667,15 +1773,15 @@ namespace RCExpanderConfigurator
         void ReloadClicked()
         {
             if (dirty && !Ask(L.T("Ungespeicherte Änderungen verwerfen und vom Expander neu laden?"))) return;
-            ReadConfig();
+            ReadConfig(false);
         }
 
         void DefaultsClicked()
         {
-            if (!Ask(L.T("Auf Werkseinstellung zurücksetzen?\n\n5 Ausgänge, Pin 2–6 auf Kanal 9–13, letzte Position halten.\nDas gilt sofort auf dem Expander."))) return;
+            if (!Ask(L.T("Auf Werkseinstellung zurücksetzen?\n\n5 Ausgänge, Pin 2–6 auf Kanal 9–13, letzte Position halten. Servoweg, S.BUS, Richtung und Mitte ebenfalls.\nDas gilt sofort auf dem Expander."))) return;
             link.Send("RESET_DEF", delegate(string r)
             {
-                if (r != null && r.StartsWith("OK")) { dirty = false; ReadConfig(); }
+                if (r != null && r.StartsWith("OK")) { dirty = false; ReadConfig(false); }
                 else Error(L.F("Zurücksetzen hat nicht geklappt: {0}", ErrorText(r)));
             }, "OK|", "ERR|");
         }
@@ -1683,13 +1789,13 @@ namespace RCExpanderConfigurator
         void SaveClicked()
         {
             if (HasDuplicatePins()) return;
-            string sent = BuildConfig();
+            string sent = BuildConfig(extended);
             btnSave.Enabled = false;
             link.Send("SET_CFG|" + sent, delegate(string r)
             {
                 if (r != null && r.StartsWith("OK"))
                 {
-                    dirty = BuildConfig() != sent; // zwischenzeitlich weitergeklickt?
+                    dirty = BuildConfig(extended) != sent; // zwischenzeitlich weitergeklickt?
                     UpdateRows();
                     if (!dirty) Hint(L.T("Gespeichert. Die Belegung ist sofort aktiv."), Theme.Green);
                 }
@@ -1713,7 +1819,7 @@ namespace RCExpanderConfigurator
                 d.Filter = L.T("Expander-Konfiguration") + " (*.rce)|*.rce";
                 d.FileName = L.T("Modell") + ".rce";
                 if (d.ShowDialog(this) != DialogResult.OK) return;
-                try { File.WriteAllText(d.FileName, "RCE_CONFIG_1\r\n" + BuildConfig() + "\r\n", Encoding.ASCII); }
+                try { File.WriteAllText(d.FileName, "RCE_CONFIG_2\r\n" + BuildConfig(true) + "\r\n", Encoding.ASCII); }
                 catch (Exception ex) { Error(L.F("Die Datei konnte nicht gespeichert werden:\n{0}", ex.Message)); }
             }
         }
@@ -1727,14 +1833,19 @@ namespace RCExpanderConfigurator
                 try
                 {
                     string[] lines = File.ReadAllLines(d.FileName);
-                    string[] p = lines.Length > 1 && lines[0].Trim() == "RCE_CONFIG_1" ? lines[1].Trim().Split('|') : new string[0];
-                    if (p.Length != 3 || !ShowConfig(p[0], p[1], p[2]))
+                    string head = lines.Length > 1 ? lines[0].Trim() : "";
+                    string[] p = lines.Length > 1 ? lines[1].Trim().Split('|') : new string[0];
+                    bool v1 = head == "RCE_CONFIG_1" && p.Length == 3, v2 = head == "RCE_CONFIG_2" && p.Length == 6;
+                    // Aeltere Firmware kann die neuen Werte nicht speichern: weglassen und Bescheid sagen
+                    bool skip = v2 && linkState == LinkState.Connected && !extended;
+                    if (!(v1 || v2) || !ShowConfig(p[0], p[1], p[2], v2 && !skip ? new string[] { p[3], p[4], p[5] } : null))
                     {
                         Error(L.T("Das ist keine gültige Expander-Konfiguration."));
                         return;
                     }
                     dirty = true;
                     UpdateRows();
+                    if (skip) Error(L.T("Diese Datei enthält auch Servoweg, S.BUS, Richtung und Mitte. Die Firmware auf dem Expander kennt das noch nicht, deshalb wurde nur die Belegung übernommen."));
                 }
                 catch (Exception ex) { Error(L.F("Die Datei konnte nicht gelesen werden:\n{0}", ex.Message)); }
             }
@@ -1752,14 +1863,15 @@ namespace RCExpanderConfigurator
         void OnFirmwareMissing(string port, bool blank)
         {
             string text = blank
-                ? L.F("Auf {0} steckt ein Pro Micro ohne Programm.\n\nExpander-Firmware 3.2 jetzt aufspielen?", port)
-                : L.F("Auf {0} steckt ein Arduino (ATmega32U4), auf dem die Expander-Firmware nicht läuft.\n\nExpander-Firmware 3.2 jetzt aufspielen? Das Programm, das dort jetzt läuft, wird überschrieben.", port);
+                ? L.F("Auf {0} steckt ein Pro Micro ohne Programm.\n\nExpander-Firmware 3.3 jetzt aufspielen?", port)
+                : L.F("Auf {0} steckt ein Arduino (ATmega32U4), auf dem die Expander-Firmware nicht läuft.\n\nExpander-Firmware 3.3 jetzt aufspielen? Das Programm, das dort jetzt läuft, wird überschrieben.", port);
             Offer(port, text);
         }
 
-        void OfferUpdate(string port)
+        void OfferUpdate(string port, string old)
         {
-            Offer(port, L.F("Auf dem Expander an {0} läuft eine ältere Firmware.\n\nAuf Version 3.2 aktualisieren? Die Belegung bleibt erhalten. Bei Spektrum wird der Servoweg kleiner: ±100 % sind dann 1100–1900 µs statt 1000–2000 µs.", port));
+            Offer(port, L.F("Auf dem Expander an {0} läuft eine ältere Firmware.\n\nAuf Version 3.3 aktualisieren? Die Belegung bleibt erhalten.", port) +
+                (old == FirmwareV30 ? L.T("\n\nBei Spektrum sind ±100 % danach 1100–1900 µs statt 1000–2000 µs. Das lässt sich in der App unter „Servoweg“ umstellen.") : ""));
         }
 
         // Fragt pro Gerät nur einmal, bis es abgezogen wird.
@@ -1815,7 +1927,7 @@ namespace RCExpanderConfigurator
         {
             string port = FlashPort();
             if (port == null) { Error(L.T("Kein eindeutiger Pro Micro gefunden. Bitte anstecken oder oben den Port auswählen.")); return; }
-            string what = hexFile == null ? L.T("Expander-Firmware 3.2") : "\"" + Path.GetFileName(hexFile) + "\"";
+            string what = hexFile == null ? L.T("Expander-Firmware 3.3") : "\"" + Path.GetFileName(hexFile) + "\"";
             if (Ask(L.F("{0} auf {1} aufspielen? Das vorhandene Programm wird überschrieben.\n\n{2}", what, port, FlashChecklist)))
                 FlashImage(port, hexFile);
         }

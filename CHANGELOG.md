@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.6 (app), firmware 3.3
+
+- Servo travel (Spektrum) and Futaba S.BUS are set in the app, no code changes needed
+- New for every output: direction and centre (±200 µs)
+- Pins, channels and failsafe of firmware 3.0 to 3.2 are taken over during the update
+- Going back to an older firmware resets the board to factory settings
+- Configuration files contain the new settings, older files can still be loaded
+
 ## 3.5 (app), firmware 3.2
 
 - App: fixed "A device attached to the system is not functioning" when installing the firmware. The bootloader port is now opened without DTR/RTS.

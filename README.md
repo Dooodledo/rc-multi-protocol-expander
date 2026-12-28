@@ -12,16 +12,17 @@ Turns the serial bus of an RC receiver into 1 to 12 servo PWM outputs, using an 
 
 ## Features
 
-- Detects the protocol automatically: Spektrum SRXL2, Graupner SUMD, Multiplex SRXL, Jeti EX Bus. Futaba S.BUS / S.BUS2 is optional and needs an inverter.
+- Detects the protocol automatically: Spektrum SRXL2, Graupner SUMD, Multiplex SRXL, Jeti EX Bus. Futaba S.BUS / S.BUS2 can be switched on in the app and needs an inverter.
 - Up to 12 outputs, each mapped to any of 20 channels
 - Outputs stay silent until their channel has been received
+- Direction, centre and servo travel adjustable
 - Failsafe: hold the last position or move to 1500 µs
 - Windows app in English and German with live display
 - The app installs the firmware itself, no Arduino IDE needed
 
 ## Safety
 
-> **Status: experimental.** Firmware installation and basic operation were tested on real hardware with a Spektrum receiver (SRXL2). SUMD, Multiplex SRXL, Jeti EX Bus and S.BUS were only tested in simulation. Test everything on the ground, without a propeller, before you fly.
+> **Status: experimental.** Firmware installation and basic operation of the previous version (app 3.5, firmware 3.2) were tested on real hardware with a Spektrum receiver (SRXL2). SUMD, Multiplex SRXL, Jeti EX Bus and S.BUS were only tested in simulation. Test everything on the ground, without a propeller, before you fly.
 
 - **Keep the motor controller on the receiver, not on the expander.** "Hold" keeps the last throttle, and 1500 µs is half throttle on most ESCs.
 - **Disconnect the red + wire** between receiver/BEC and Pro Micro while USB is connected.
@@ -36,7 +37,7 @@ You use this project at your own risk.
 
 ![SRXL2 wiring with BAT43 diode](docs/images/wiring-srxl2.png)
 
-The other standard protocols only need signal to RX1 and a common ground. Parts list, pin table, S.BUS inverter and troubleshooting are in the [build guide (PDF)](docs/RC_Multi-Protocol_Expander_Guide_v3.2.pdf).
+The other standard protocols only need signal to RX1 and a common ground. Parts list, pin table, S.BUS inverter and troubleshooting are in the [build guide (PDF)](docs/RC_Multi-Protocol_Expander_Guide_v3.3.pdf).
 
 ## Getting started
 
@@ -59,16 +60,17 @@ Servo cuts out, no signal, installation fails? See [Troubleshooting](TROUBLESHOO
 
 Pins 18–21 (A0–A3) can be used as well.
 
-## Changing the firmware
+## Settings in the app
 
-Open `Multi_RC_Expander/Multi_RC_Expander.ino` in the Arduino IDE, select the board **Arduino Leonardo** and install the **Servo** library if it is missing. Useful options at the top of the sketch:
-
-| Option | Meaning |
+| Setting | Meaning |
 |---|---|
-| `ENABLE_FUTABA_SBUS` | `1` adds S.BUS / S.BUS2 |
-| `SRXL2_US_AT_100` | Servo travel at ±100 %: `400` = 1100–1900 µs, `500` = 1000–2000 µs |
+| Active outputs, pins, channels | Which receiver channel goes to which pin |
+| On signal loss | Hold the last position or move to the centre |
+| Servo travel (Spektrum) | 1100–1900 µs or 1000–2000 µs at ±100 % |
+| Futaba S.BUS | Off by default. Needs the [inverter](docs/RC_Multi-Protocol_Expander_Guide_v3.3.pdf) |
+| Direction, centre | Reverse an output, shift its centre by up to ±200 µs |
 
-GitHub Actions compiles firmware and app after every change. See [CONTRIBUTING.md](CONTRIBUTING.md) for releases.
+You do not need to edit any code. Developers find the sketch in `Multi_RC_Expander/` and the build notes in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Folders
 
@@ -76,7 +78,7 @@ GitHub Actions compiles firmware and app after every change. See [CONTRIBUTING.m
 |---|---|
 | `Multi_RC_Expander/` | Arduino sketch |
 | `RC_Expander_Configurator_Win/` | Windows app (C#) |
-| `Multi_RC_Expander_v3.2.hex` | Compiled firmware, built into the app |
+| `Multi_RC_Expander_v3.3.hex` | Compiled firmware, built into the app |
 | `docs/` | Build guide and images |
 
 ## Third-party code
