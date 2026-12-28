@@ -1,0 +1,76 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Arduino CLI
+        uses: arduino/setup-arduino-cli@v2.1.0
+
+      - name: Compile firmware
+        shell: pwsh
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr@1.8.8
+          arduino-cli lib install Servo@1.3.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          arduino-cli compile -b arduino:avr:leonardo --output-dir build Multi_RC_Expander
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory dist | Out-Null
+          Copy-Item build/Multi_RC_Expander.ino.hex dist/Multi_RC_Expander_v3.2.hex
+
+      # Same compiler that Build_EXE.bat uses on every Windows PC
+      - name: Compile app
+        shell: pwsh
+        run: |
+          $csc = "$env:SystemRoot\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /codepage:65001 /target:winexe /optimize+ `
+            "/resource:dist\Multi_RC_Expander_v3.2.hex,firmware.hex" `
+            "/out:dist\RC_Expander_Configurator.exe" `
+            /reference:System.dll /reference:System.Core.dll `
+            /reference:System.Drawing.dll /reference:System.Windows.Forms.dll `
+            RC_Expander_Configurator_Win\RC_Expander_Configurator.cs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item README.md, README.de.md dist
+          Copy-Item docs dist -Recurse
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: RC_Expander_Suite
+          path: dist
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: RC_Expander_Suite
+          path: RC_Expander_Suite
+      - name: Attach app to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          zip -qr "RC_Expander_Suite_$TAG.zip" RC_Expander_Suite
+          # Release created on the website: attach the file. Tag pushed with git: create a draft.
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --generate-notes --title "$TAG"
+          fi
+          gh release upload "$TAG" "RC_Expander_Suite_$TAG.zip" --repo "$GITHUB_REPOSITORY" --clobber
