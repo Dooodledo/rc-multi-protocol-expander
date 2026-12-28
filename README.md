@@ -2,6 +2,8 @@
 
 [Deutsch](README.de.md)
 
+> **Made with AI.** Firmware, Windows app and documentation were largely written by AI (mainly Claude by Anthropic). I built the hardware and tested it with my own setup. Expect mistakes and check everything yourself before you rely on it.
+
 Turns the serial bus of an RC receiver into 1 to 12 servo PWM outputs, using an Arduino Pro Micro. Output pins, channels and failsafe are set with a Windows app and stored on the board.
 
 ![Windows app showing live signals](docs/images/app-en.png)
